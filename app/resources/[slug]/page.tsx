@@ -52,9 +52,29 @@ export default async function ResourcePage({params}:PageProps){
   fallbackImage=`https://www.google.com/s2/favicons?domain=${new URL(r.official_url).hostname}&sz=256`;
  }catch{}
  const imageSrc=r.image_url||fallbackImage;
+ const pageUrl=`https://massive-resources.vercel.app/resources/${r.slug}`;
+ const structuredData={
+  "@context":"https://schema.org",
+  "@type":"WebPage",
+  name:r.title,
+  description:r.description||`Discover ${r.title} on MASSIVE RESOURCES.`,
+  url:pageUrl,
+  isPartOf:{
+   "@type":"WebSite",
+   name:"MASSIVE RESOURCES",
+   url:"https://massive-resources.vercel.app"
+  },
+  mainEntity:{
+   "@type":"Thing",
+   name:r.title,
+   description:r.description||undefined,
+   sameAs:r.official_url
+  }
+ };
 
  return (
   <main className="detail-page">
+   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,"\\u003c")}}/>
    <header className="site-header">
     <Link className="brand" href="/">
      <span className="brand-mark"><Layers3 size={22}/></span>
