@@ -288,3 +288,10 @@ button { cursor: pointer; }
 .recently-added-badge{padding:5px 8px;color:#91e2d4;background:rgba(46,170,145,.12);border:1px solid rgba(83,207,194,.2);border-radius:20px;font-size:8px;font-weight:800;letter-spacing:.1em}
 .recently-added-grid .resource-card{min-height:190px}
 @media(max-width:760px){.recently-added-section{padding-top:35px;padding-bottom:48px}}
+
+
+/* Popular resources homepage section */
+.popular-resources-section{padding-top:48px;padding-bottom:65px}
+.popular-resource-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;color:#9bcfff;background:rgba(65,145,220,.13);border:1px solid rgba(91,174,255,.22);border-radius:20px;font-size:8px;font-weight:800;letter-spacing:.1em}
+.popular-resources-grid .resource-card{min-height:190px}
+@media(max-width:760px){.popular-resources-section{padding-top:35px;padding-bottom:48px}}
