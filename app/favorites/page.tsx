@@ -17,23 +17,23 @@ export default function FavoritesPage(){
  const [loading,setLoading]=useState(true);
  useEffect(()=>{
   if(authLoading)return;let alive=true;
-  async function load(){
+  const sync=async()=>{
    if(user){
-    const db=getSupabase();
-    const {data:links,error}=await db.from("user_favorites").select("resource_id").eq("user_id",user.id);
+    const {data:links,error}=await getSupabase().from("user_favorites").select("resource_id").eq("user_id",user.id);
     if(error)console.error("Could not load saved favourites:",error.message);
-    const ids=(links||[]).map((item:{resource_id:string})=>item.resource_id);
-    if(alive)setSavedIds(ids);
+    if(alive)setSavedIds((links||[]).map((item:{resource_id:string})=>item.resource_id));
    }else{
-    const sync=()=>{try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");setSavedIds(Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[])}catch{setSavedIds([])}};
-    sync();window.addEventListener("storage",sync);window.addEventListener("massive-favourites-change",sync);
+    try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(alive)setSavedIds(Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[])}catch{if(alive)setSavedIds([])}
    }
-   const {data,error}=await getSupabase().from("resources").select("*").eq("status","published");
+  };
+  void sync();
+  const onChange=()=>void sync();
+  window.addEventListener("storage",onChange);window.addEventListener("massive-favourites-change",onChange);
+  getSupabase().from("resources").select("*").eq("status","published").then(({data,error})=>{
    if(error)console.error("Could not load favourites:",error.message);
    if(alive){setResources((data||[]) as Resource[]);setLoading(false)}
-  }
-  void load();
-  return()=>{alive=false;window.removeEventListener("storage",()=>{});window.removeEventListener("massive-favourites-change",()=>{})};
+  });
+  return()=>{alive=false;window.removeEventListener("storage",onChange);window.removeEventListener("massive-favourites-change",onChange)};
  },[user,authLoading]);
  const saved=useMemo(()=>savedIds.map(id=>resources.find(r=>r.id===id)).filter((r):r is Resource=>Boolean(r)),[savedIds,resources]);
  return <main className="favorites-page">
