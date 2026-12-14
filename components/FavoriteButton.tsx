@@ -28,7 +28,7 @@ export default function FavoriteButton({resourceId}:{resourceId:string}){
   if(user){
    const db=getSupabase();
    const result=saved?await db.from("user_favorites").delete().eq("user_id",user.id).eq("resource_id",resourceId):await db.from("user_favorites").upsert({user_id:user.id,resource_id:resourceId},{onConflict:"user_id,resource_id",ignoreDuplicates:true});
-   if(result.error)console.error("Could not update favourite:",result.error.message);else setSaved(!saved);
+   if(result.error)console.error("Could not update favourite:",result.error.message);else{setSaved(!saved);window.dispatchEvent(new Event("massive-favourites-change"));}
   }else{
    const ids=readIds();const next=ids.includes(resourceId)?ids.filter(id=>id!==resourceId):[...ids,resourceId];
    localStorage.setItem(STORAGE_KEY,JSON.stringify(next));setSaved(next.includes(resourceId));window.dispatchEvent(new Event("massive-favourites-change"));
