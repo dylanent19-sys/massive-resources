@@ -371,3 +371,16 @@ button { cursor: pointer; }
 .analytics-access p{margin-bottom:20px;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:900px){.analytics-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.admin-top{align-items:flex-start;flex-direction:column}.admin-header-actions,.analytics-header-actions{width:100%}.analytics-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.analytics-stat{min-height:115px;padding:13px}.analytics-stat>strong{font-size:23px}.analytics-panel{padding:15px}.analytics-category-row{grid-template-columns:105px 1fr 45px;gap:8px;font-size:9px}}
+
+
+/* Private visitor analytics dashboard */
+.visitor-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}
+.visitor-chart-wrap{padding:8px 4px 0}
+.visitor-chart-wrap svg{display:block;width:100%;height:auto;max-height:230px;overflow:visible}
+.visitor-chart-labels{display:flex;justify-content:space-between;padding:8px 8px 0;color:#8195ad;font-size:9px}
+.visitor-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.visitor-retention-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.visitor-insight-grid .analytics-panel{min-width:0}
+.analytics-panel-heading>span{display:flex;align-items:center;gap:6px}
+@media(max-width:700px){.visitor-insight-grid{grid-template-columns:1fr}.visitor-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.visitor-retention-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.visitor-retention-grid{grid-template-columns:1fr}}
