@@ -18,12 +18,15 @@ function ResourceLogo({resource,className}:{resource:Resource;className:string})
 }
 export default function HomePage(){
  const [resources,setResources]=useState<Resource[]>([]),[loading,setLoading]=useState(true),[search,setSearch]=useState(""),[active,setActive]=useState("All Resources"),[sortBy,setSortBy]=useState("recommended"),[menu,setMenu]=useState(false),[visibleCount,setVisibleCount]=useState(PAGE_SIZE);
+ const [popularStats,setPopularStats]=useState<{resource_id:string;total_clicks:number}[]>([]);
  useEffect(()=>{let alive=true;getSupabase().from("resources").select("*").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)console.error(error.message);setResources((data||[]) as Resource[]);setLoading(false)});return()=>{alive=false}},[]);
+ useEffect(()=>{let alive=true;getSupabase().rpc("get_popular_resources",{limit_count:6}).then(({data,error})=>{if(!alive)return;if(error){console.error("Could not load popular resources:",error.message);return}setPopularStats((data||[]) as {resource_id:string;total_clicks:number}[])});return()=>{alive=false}},[]);
  const filtered=useMemo(()=>{const matches=resources.filter(r=>{const matchesCategory=active==="All Resources"||r.category===active;const query=search.trim().toLowerCase();const searchable=[r.title,r.description,r.category,r.slug,r.official_url,r.affiliate_url||""].join(" ").toLowerCase();return matchesCategory&&(!query||searchable.includes(query))});if(sortBy==="az")return [...matches].sort((a,b)=>a.title.localeCompare(b.title));if(sortBy==="newest")return [...matches].sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""));return matches},[resources,active,search,sortBy]);
  const visibleResources=filtered.slice(0,visibleCount);
  useEffect(()=>{setVisibleCount(PAGE_SIZE)},[active,search,sortBy]);
  const featured=resources.filter(r=>r.is_featured).slice(0,2);
  const recentlyAdded=useMemo(()=>[...resources].sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||"")).slice(0,6),[resources]);
+ const popularResources=useMemo(()=>popularStats.map(stat=>({resource:resources.find(r=>r.id===stat.resource_id),totalClicks:stat.total_clicks})).filter((item):item is {resource:Resource;totalClicks:number}=>Boolean(item.resource)),[popularStats,resources]);
  return <main>
  <div className="announcement"><span className="announcement-dot"/>Your shortcut to useful websites, AI tools and digital discoveries</div>
  <header className="site-header"><Link className="brand" href="/"><span className="brand-mark"><Layers3 size={22}/></span><span>MASSIVE <b>RESOURCES</b></span></Link><button className="mobile-menu-button" onClick={()=>setMenu(!menu)} aria-label="Toggle navigation">{menu?<X/>:<Menu/>}</button><nav className={menu?"main-nav open":"main-nav"}><a href="#explore">Explore</a><a href="#categories">Categories</a><a href="#about">About</a><a className="nav-telegram" href="https://t.me/massiveresources" target="_blank" rel="noreferrer">Join Telegram <ArrowUpRight size={15}/></a></nav></header>
@@ -36,6 +39,16 @@ export default function HomePage(){
    <div className="resource-card-top"><span className="resource-category">{r.category}</span><span className="recently-added-badge">NEW</span></div>
    <h3>{r.title}</h3><p>{r.description}</p>
    <div className="resource-card-bottom"><span className="resource-label">{r.is_affiliate?"Partner resource":"Useful resource"}</span><Link href={`/resources/${r.slug}`}>More details <ArrowUpRight size={15}/></Link></div>
+  </article>)}</div>
+ </section>}
+
+
+ {popularResources.length>0&&<section className="section popular-resources-section" aria-labelledby="popular-resources-heading">
+  <div className="section-heading"><div><div className="section-kicker">COMMUNITY FAVOURITES</div><h2 id="popular-resources-heading">Popular resources</h2><p>Resources visitors are exploring most.</p></div><a className="text-link" href="#explore">Explore directory <ArrowRight size={16}/></a></div>
+  <div className="resource-grid popular-resources-grid">{popularResources.map(({resource,totalClicks})=><article className="resource-card" key={resource.id}>
+   <div className="resource-card-top"><span className="resource-category">{resource.category}</span><span className="popular-resource-badge"><Sparkles size={11}/> POPULAR</span></div>
+   <h3>{resource.title}</h3><p>{resource.description}</p>
+   <div className="resource-card-bottom"><span className="resource-label">{totalClicks.toLocaleString()} {totalClicks===1?"visit":"visits"}</span><Link href={`/resources/${resource.slug}`}>More details <ArrowUpRight size={15}/></Link></div>
   </article>)}</div>
  </section>}
 
