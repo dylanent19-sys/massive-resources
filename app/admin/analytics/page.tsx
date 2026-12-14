@@ -40,7 +40,7 @@ export default function AnalyticsPage(){
   return [...grouped.entries()].sort((a,b)=>b[1]-a[1]);
  },[rows]);
  if(checking)return <main className="admin-shell">Checking administrator access…</main>;
- if(message&&!rows.length)return <main className="admin-shell"><section className="analytics-access"><BarChart3 size={30}/><h1>Affiliate performance</h1><p>{message}</p><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Back to admin</Link></section></main>;
+ if(message&&!rows.length)return <main className="admin-shell"><section className="analytics-access"><BarChart3 size={30}/><h1>Analytics unavailable</h1><p>{message}</p><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Back to admin</Link></section></main>;
  return <main className="admin-shell analytics-shell">
   <div className="admin-top"><div><div className="section-kicker">MASSIVE RESOURCES</div><h1>Affiliate performance</h1><p>Outbound clicks recorded by your resource directory.</p></div><div className="analytics-header-actions"><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Admin dashboard</Link><button className="admin-secondary" onClick={()=>window.location.reload()}>Refresh</button></div></div>
   {message&&<p className="admin-message">{message}</p>}
