@@ -2,7 +2,6 @@
 
 import {useEffect} from "react";
 import {usePathname} from "next/navigation";
-import {getSupabase} from "../lib/supabase";
 
 function getId(key:string,store:Storage){
   let value=store.getItem(key);
@@ -30,14 +29,15 @@ export default function VisitorTracker(){
             source="Direct";
           }
         }
-        const db=getSupabase();
-        const {error}=await db.from("visitor_events").insert({
-          visitor_id:visitorId,
-          session_id:sessionId,
-          path:pathname.slice(0,500),
-          source
+        const response=await fetch("/api/visitor",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({visitor_id:visitorId,session_id:sessionId,path:pathname.slice(0,500),source})
         });
-        if(error) console.error("Visitor tracking insert failed:",error.message,error.code);
+        if(!response.ok){
+          const result=await response.json().catch(()=>({}));
+          console.error("Visitor tracking failed:",result.error||response.statusText);
+        }
       }catch(error){
         console.error("Visitor tracking request failed:",error);
       }
