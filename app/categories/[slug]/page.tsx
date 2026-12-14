@@ -1,0 +1,96 @@
+import type {Metadata} from "next";
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {ArrowLeft,ArrowRight,ArrowUpRight,Layers3} from "lucide-react";
+import {createClient} from "@supabase/supabase-js";
+
+const siteUrl="https://massive-resources.vercel.app";
+const categories=[
+ {name:"AI Tools",slug:"ai-tools",description:"Explore artificial intelligence tools for writing, research, productivity, creativity, automation and getting more done online."},
+ {name:"Online Tools",slug:"online-tools",description:"Discover practical online tools for everyday tasks, file work, calculations, conversions and useful web-based workflows."},
+ {name:"Design",slug:"design",description:"Find design resources for creating graphics, editing images, building visual content and bringing creative ideas to life."},
+ {name:"Productivity",slug:"productivity",description:"Explore productivity resources that help you organise work, manage projects, save time and build better workflows."},
+ {name:"Research",slug:"research",description:"Discover research websites and resources for finding information, exploring topics and supporting informed decisions."},
+ {name:"Digital Opportunities",slug:"digital-opportunities",description:"Explore digital platforms, online work resources and opportunities to build skills, reach customers and work online."},
+ {name:"Proxy & VPN",slug:"proxy-vpn",description:"Browse proxy and VPN providers and related services for privacy, connectivity and network access."},
+ {name:"SMS & Phone Verification",slug:"sms-phone-verification",description:"Find online SMS and phone verification services for supported account and number-verification workflows."},
+ {name:"Web Hosting",slug:"web-hosting",description:"Discover web hosting providers and services for publishing websites, applications and online projects."},
+ {name:"Privacy & Multi-Account",slug:"privacy-multi-account",description:"Explore privacy tools, browser profiles and multi-account resources for managing separate online workflows."},
+ {name:"Download Tools",slug:"download-tools",description:"Find download utilities and resources for managing supported files, media and online content."}
+];
+
+type Resource={id:string;title:string;slug:string;description:string;category:string;is_featured:boolean;is_affiliate:boolean};
+function getDatabase(){
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+ if(!url||!key)return null;
+ return createClient(url,key);
+}
+function getCategory(slug:string){return categories.find(item=>item.slug===slug);}
+async function getResources(categoryName:string):Promise<Resource[]>{
+ const db=getDatabase();
+ if(!db)return [];
+ const {data,error}=await db.from("resources").select("id,title,slug,description,category,is_featured,is_affiliate").eq("status","published").eq("category",categoryName).order("is_featured",{ascending:false}).order("created_at",{ascending:false});
+ if(error){console.error("Category resources query failed:",error.message);return [];}
+ return (data||[]) as Resource[];
+}
+type PageProps={params:{slug:string}};
+export async function generateMetadata({params}:PageProps):Promise<Metadata>{
+ const category=getCategory(params.slug);
+ if(!category)return {title:"Category not found",robots:{index:false,follow:false}};
+ const canonical=`/categories/${category.slug}`;
+ return {
+  title:`${category.name} Resources and Websites`,
+  description:category.description,
+  alternates:{canonical},
+  openGraph:{type:"website",title:`${category.name} Resources | MASSIVE RESOURCES`,description:category.description,url:canonical,siteName:"MASSIVE RESOURCES"},
+  twitter:{card:"summary",title:`${category.name} Resources | MASSIVE RESOURCES`,description:category.description}
+ };
+}
+export default async function CategoryPage({params}:PageProps){
+ const category=getCategory(params.slug);
+ if(!category)notFound();
+ const resources=await getResources(category.name);
+ const otherCategories=categories.filter(item=>item.slug!==category.slug);
+ const pageUrl=`${siteUrl}/categories/${category.slug}`;
+ const structuredData={
+  "@context":"https://schema.org",
+  "@type":"CollectionPage",
+  name:`${category.name} Resources and Websites`,
+  description:category.description,
+  url:pageUrl,
+  isPartOf:{"@type":"WebSite",name:"MASSIVE RESOURCES",url:siteUrl},
+  breadcrumb:{"@type":"BreadcrumbList",itemListElement:[
+   {"@type":"ListItem",position:1,name:"Home",item:siteUrl},
+   {"@type":"ListItem",position:2,name:"Categories",item:`${siteUrl}/#categories`},
+   {"@type":"ListItem",position:3,name:category.name,item:pageUrl}
+  ]},
+  mainEntity:{"@type":"ItemList",numberOfItems:resources.length,itemListElement:resources.map((resource,index)=>({
+   "@type":"ListItem",position:index+1,url:`${siteUrl}/resources/${resource.slug}`,name:resource.title
+  }))}
+ };
+ return <main className="category-page">
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,"\\u003c")}}/>
+  <header className="site-header">
+   <Link className="brand" href="/"><span className="brand-mark"><Layers3 size={22}/></span><span>MASSIVE <b>RESOURCES</b></span></Link>
+   <Link className="text-link" href="/"><ArrowLeft size={16}/> Back to directory</Link>
+  </header>
+  <nav className="category-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/#categories">Categories</Link><span>/</span><span aria-current="page">{category.name}</span></nav>
+  <section className="category-hero">
+   <div className="section-kicker">BROWSE THE DIRECTORY</div>
+   <h1>{category.name} Resources</h1>
+   <p>{category.description}</p>
+   <div className="category-page-stats"><strong>{resources.length}</strong><span>published {resources.length===1?"resource":"resources"} in this category</span></div>
+  </section>
+  <section className="category-results" aria-labelledby="category-results-heading">
+   <div className="category-results-heading"><div><div className="section-kicker">CURATED DISCOVERIES</div><h2 id="category-results-heading">Explore {category.name}</h2><p>Open a resource to learn more, then visit its official website.</p></div><Link className="text-link" href="/#explore">Browse all resources <ArrowRight size={15}/></Link></div>
+   {resources.length>0?<div className="category-resource-grid">{resources.map(resource=><article className="category-resource-card" key={resource.id}>
+    <div className="category-resource-meta"><span>{resource.category}</span>{resource.is_featured&&<span className="category-featured">FEATURED</span>}</div>
+    <h3><Link href={`/resources/${resource.slug}`}>{resource.title}</Link></h3>
+    <p>{resource.description}</p>
+    <Link className="category-resource-link" href={`/resources/${resource.slug}`}>View resource details <ArrowUpRight size={15}/></Link>
+   </article>)}</div>:<div className="category-empty"><h3>More resources coming soon</h3><p>We're building this collection. Explore the full directory to discover other useful websites and tools.</p><Link className="text-link" href="/#explore">Explore all resources <ArrowRight size={15}/></Link></div>}
+  </section>
+  <section className="category-discover-more"><div className="section-kicker">KEEP DISCOVERING</div><h2>Explore other categories</h2><div className="category-other-links">{otherCategories.map(item=><Link key={item.slug} href={`/categories/${item.slug}`}>{item.name}<ArrowUpRight size={14}/></Link>)}</div></section>
+  <footer className="detail-footer"><Link href="/#categories">All categories <ArrowUpRight size={14}/></Link><span>© {new Date().getFullYear()} MASSIVE RESOURCES</span></footer>
+ </main>;
+}
