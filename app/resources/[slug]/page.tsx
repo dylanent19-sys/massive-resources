@@ -4,6 +4,7 @@ import Link from "next/link";
 import {ArrowLeft,ArrowUpRight,Layers3,Sparkles} from "lucide-react";
 import {createClient} from "@supabase/supabase-js";
 import ResourceDetailImage from "./ResourceDetailImage";
+import FavoriteButton from "../../../components/FavoriteButton";
 
 export const dynamic="force-dynamic";
 
@@ -154,7 +155,7 @@ export default async function ResourcePage({params}:PageProps){
    </nav>
    <article className="detail-card">
     <div className="detail-eyebrow"><Sparkles size={14}/> RESOURCE SPOTLIGHT</div>
-    <span className="resource-category">{r.category}</span>
+    <div className="detail-category-row"><span className="resource-category">{r.category}</span><FavoriteButton resourceId={r.id}/></div>
     <h1>{r.title}</h1>
     <p className="detail-intro">{r.description||`Explore ${r.title}, listed in the ${r.category} collection at MASSIVE RESOURCES.`}</p>
     {imageSrc&&<ResourceDetailImage src={imageSrc} fallbackSrc={fallbackImage} alt={`${r.title} logo or preview`}/>}
