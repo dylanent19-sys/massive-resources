@@ -59,7 +59,7 @@ export default async function ResourcePage({params}:PageProps){
   :category==="proxy & vpn"||category==="sms & phone verification"||category==="web hosting"||category==="digital opportunities"
    ?"Service"
    :"Thing";
- const mainEntity:any={
+ const mainEntity:Record<string,unknown>={
   "@type":entityType,
   name:r.title,
   description:r.description||undefined,
