@@ -8,6 +8,19 @@ import ResourceDetailImage from "./ResourceDetailImage";
 export const dynamic="force-dynamic";
 
 type PageProps={params:{slug:string}};
+const relatedCategoryMap:Record<string,string[]>={
+ "AI Tools":["Productivity","Online Tools","Design"],
+ "Online Tools":["AI Tools","Productivity","Research"],
+ "Design":["AI Tools","Online Tools","Productivity"],
+ "Productivity":["AI Tools","Online Tools","Research"],
+ "Research":["AI Tools","Online Tools","Digital Opportunities"],
+ "Digital Opportunities":["AI Tools","Online Tools","Productivity"],
+ "Proxy & VPN":["Privacy & Multi-Account","SMS & Phone Verification","Web Hosting"],
+ "SMS & Phone Verification":["Privacy & Multi-Account","Proxy & VPN","Online Tools"],
+ "Web Hosting":["Online Tools","Privacy & Multi-Account","Digital Opportunities"],
+ "Privacy & Multi-Account":["Proxy & VPN","SMS & Phone Verification","Online Tools"],
+ "Download Tools":["Online Tools","Design","Productivity"]
+};
 type RelatedResource={id:string;title:string;slug:string;description:string;category:string;image_url:string|null};
 
 function getDatabase(){
@@ -55,6 +68,7 @@ export default async function ResourcePage({params}:PageProps){
 
  const db=getDatabase();
  let relatedResources:RelatedResource[]=[];
+ let discoverResources:RelatedResource[]=[];
  if(db&&r.category){
   const {data}=await db.from("resources")
    .select("id,title,slug,description,category,image_url")
@@ -65,6 +79,21 @@ export default async function ResourcePage({params}:PageProps){
    .order("created_at",{ascending:false})
    .limit(3);
   relatedResources=(data||[]) as RelatedResource[];
+  const relatedCategories=relatedCategoryMap[r.category]||[];
+  if(relatedCategories.length){
+   const {data:discoverData}=await db.from("resources")
+    .select("id,title,slug,description,category,image_url")
+    .eq("status","published")
+    .in("category",relatedCategories)
+    .neq("slug",r.slug)
+    .order("is_featured",{ascending:false})
+    .order("created_at",{ascending:false})
+    .limit(12);
+   const seen=new Set(relatedResources.map(item=>item.id));
+   discoverResources=((discoverData||[]) as RelatedResource[])
+    .filter(item=>!seen.has(item.id))
+    .slice(0,3);
+  }
  }
 
  let fallbackImage="";
@@ -149,6 +178,17 @@ export default async function ResourcePage({params}:PageProps){
       <h3><Link href={`/resources/${item.slug}`}>{item.title}</Link></h3>
       <p>{item.description}</p>
       <Link className="related-link" href={`/resources/${item.slug}`}>View resource <ArrowUpRight size={15}/></Link>
+     </article>)}
+    </div>
+   </section>}
+   {discoverResources.length>0&&<section className="related-section" aria-labelledby="discover-heading">
+    <div className="related-heading"><div className="section-kicker">DISCOVER SOMETHING NEW</div><h2 id="discover-heading">Explore beyond {r.category}</h2><p>Handpicked discoveries from related categories.</p></div>
+    <div className="related-grid">
+     {discoverResources.map(item=><article className="related-card" key={item.id}>
+      <span className="resource-category">{item.category}</span>
+      <h3><Link href={`/resources/${item.slug}`}>{item.title}</Link></h3>
+      <p>{item.description}</p>
+      <Link className="related-link" href={`/resources/${item.slug}`}>Explore resource <ArrowUpRight size={15}/></Link>
      </article>)}
     </div>
    </section>}
