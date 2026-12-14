@@ -437,3 +437,17 @@ button { cursor: pointer; }
 .auth-card .admin-back{display:block;margin-top:20px;text-align:center}
 .auth-success{padding:12px;border:1px solid rgba(80,217,178,.25);border-radius:9px;background:rgba(80,217,178,.08);color:#a9f2d8;font-size:12px;line-height:1.5}
 @media(max-width:480px){.auth-card{padding:23px 19px}.auth-card h1{font-size:26px}}
+
+.account-shortcuts{display:flex;gap:10px;margin:22px 0}
+.account-collections{margin-top:34px;padding:22px;border:1px solid var(--line);border-radius:16px;background:rgba(13,20,34,.72)}
+.account-collections h2{margin:7px 0 17px;font-size:20px}
+.collection-create{display:flex;gap:9px;margin:15px 0 20px}
+.collection-create input{min-width:0;flex:1;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#080f1c;color:var(--text)}
+.collection-list{display:grid;gap:9px}
+.collection-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#0a1220}
+.collection-row strong{display:block;font-size:14px}
+.collection-row strong a:hover{color:#75c8ff}
+.collection-row small{display:block;margin-top:5px;color:var(--muted);font-size:11px}
+.collection-remove{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:transparent;color:#c5d4e6;font-size:11px}
+.collection-remove:hover{border-color:rgba(255,110,110,.4);color:#ffaaaa}
+@media(max-width:540px){.collection-create{flex-direction:column}.collection-create .admin-primary{justify-content:center}.collection-row{align-items:flex-start}.collection-row .admin-secondary{padding:8px}}
