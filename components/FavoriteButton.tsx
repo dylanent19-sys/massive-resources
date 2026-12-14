@@ -11,8 +11,7 @@ export default function FavoriteButton({resourceId}:{resourceId:string}){
   if(loading)return;let alive=true;
   async function sync(){
    if(user){
-    const db=getSupabase();const guestIds=readIds();
-    if(guestIds.length){const rows=guestIds.map(id=>({user_id:user.id,resource_id:id}));const {error}=await db.from("user_favorites").upsert(rows,{onConflict:"user_id,resource_id",ignoreDuplicates:true});if(error)console.error("Could not sync guest favourites:",error.message);else{localStorage.removeItem(STORAGE_KEY);window.dispatchEvent(new Event("massive-favourites-change"))}}
+    const db=getSupabase();
     const {data,error}=await db.from("user_favorites").select("resource_id").eq("user_id",user.id).eq("resource_id",resourceId).maybeSingle();
     if(alive){if(error)console.error(error.message);setSaved(Boolean(data))}
    }else if(alive)setSaved(readIds().includes(resourceId));
