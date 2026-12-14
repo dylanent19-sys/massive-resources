@@ -2,7 +2,7 @@
 
 import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
-import {ArrowLeft,Eye,Users,CalendarDays,Globe,RefreshCw} from "lucide-react";
+import {ArrowLeft,Eye,Users,CalendarDays,Globe,RefreshCw,Activity,MapPin} from "lucide-react";
 import {getSupabase} from "../../../lib/supabase";
 
 type Summary={total_visitors:number;total_page_views:number};
@@ -11,6 +11,7 @@ type PageStat={path:string;page_views:number;unique_visitors:number};
 type SourceStat={source:string;page_views:number;unique_visitors:number};
 type RegionStat={country:string;region:string;page_views:number;unique_visitors:number};
 type Retention={new_visitors:number;returning_visitors:number};
+type RecentVisit={viewed_at:string;path:string;country:string|null;region:string|null;source:string};
 type DashboardData={summary:Summary;trends:Trend[];pages:PageStat[];sources:SourceStat[];regions:RegionStat[];retention:Retention};
 const n=(v:number)=>Number(v||0).toLocaleString();
 const dateLabel=(v:string)=>new Date(v+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
@@ -20,6 +21,16 @@ export default function VisitorAnalyticsPage(){
  const [checking,setChecking]=useState(true),[loading,setLoading]=useState(false),[message,setMessage]=useState("");
  const [range,setRange]=useState(30);
  const [data,setData]=useState<DashboardData|null>(null);
+ const [recentVisits,setRecentVisits]=useState<RecentVisit[]>([]);
+ const [activityError,setActivityError]=useState("");
+
+ async function loadActivity(){
+  const db=getSupabase();
+  const {data:result,error}=await db.rpc("get_admin_recent_visitor_activity");
+  if(error){setActivityError(error.message||"Live activity could not be loaded.");return}
+  setRecentVisits((result||[]) as RecentVisit[]);
+  setActivityError("");
+ }
 
  async function load(days:number=range){
   setLoading(true);setMessage("");
@@ -40,7 +51,7 @@ export default function VisitorAnalyticsPage(){
    const {data:admin,error}=await db.from("admin_users").select("user_id").eq("user_id",authData.user.id).maybeSingle();
    if(!alive)return;
    if(error||!admin){setMessage("This account is not authorised to view visitor analytics.");setChecking(false);return}
-   setChecking(false);await load(30);
+   setChecking(false);await load(30);await loadActivity();
   }
   void verify();return()=>{alive=false};
  },[]);
@@ -56,6 +67,23 @@ export default function VisitorAnalyticsPage(){
   <div className="admin-top"><div><div className="section-kicker">MASSIVE RESOURCES</div><h1>Visitor analytics</h1><p>Understand your audience and how people discover the directory.</p></div><div className="analytics-header-actions"><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Admin dashboard</Link><button className="admin-secondary" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> {loading?"Refreshing…":"Refresh"}</button></div></div>
   <section className="analytics-panel visitor-range-panel"><div><div className="section-kicker">DATE RANGE</div><h2>Analytics period</h2></div><div className="visitor-range-buttons">{ranges.map(item=><button key={item.days} type="button" className={range===item.days?"visitor-range-button active":"visitor-range-button"} onClick={()=>{setRange(item.days);void load(item.days)}} disabled={loading}>{item.label}</button>)}</div></section>
   {message&&<p className="admin-message">{message}</p>}
+  <section className="analytics-panel live-activity-panel">
+   <div className="analytics-panel-heading">
+    <div><div className="section-kicker"><Activity size={13}/> LIVE MONITOR</div><h2>Recent visitor activity</h2></div>
+    <div className="live-activity-status"><span className="live-activity-dot"/> Auto-refreshes every 30 seconds</div>
+   </div>
+   {activityError?<p className="analytics-empty">{activityError}</p>:recentVisits.length?
+    <div className="analytics-table-wrap"><table className="analytics-table live-activity-table"><thead><tr><th>Visit time</th><th>Page visited</th><th>Location</th><th>Source</th></tr></thead><tbody>
+     {recentVisits.map((visit,i)=><tr key={visit.viewed_at+"-"+visit.path+"-"+i}>
+      <td><time dateTime={visit.viewed_at}>{new Date(visit.viewed_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</time></td>
+      <td><strong>{visit.path}</strong></td>
+      <td><span className="live-activity-location"><MapPin size={12}/>{[visit.region,visit.country].filter(Boolean).join(", ")||"Unknown"}</span></td>
+      <td>{visit.source||"Direct"}</td>
+     </tr>)}
+    </tbody></table></div>:<p className="analytics-empty">Recent visits will appear here as people browse the website.</p>}
+   <p className="analytics-note">Shows the latest 30 page visits. Location is approximate. Refresh the page to update immediately.</p>
+  </section>
+
   {loading&&!data?<p>Loading visitor analytics…</p>:data&&<>
    <div className="analytics-stat-grid visitor-stat-grid">
     <article className="analytics-stat"><span>Unique visitors</span><strong>{n(data.summary?.total_visitors||0)}</strong><small><Users size={13}/> Selected period</small></article>
