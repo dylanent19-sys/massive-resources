@@ -394,3 +394,16 @@ button { cursor: pointer; }
 .visitor-range-button:hover,.visitor-range-button.active{color:#dff5ff;background:rgba(45,143,198,.2);border-color:rgba(85,200,239,.55)}
 .visitor-range-button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.visitor-range-panel{align-items:flex-start;flex-direction:column}.visitor-range-buttons{width:100%}.visitor-range-button{flex:1;padding:9px 8px}}
+
+
+/* Live visitor activity panel */
+.live-activity-panel{border-color:rgba(85,200,239,.22);background:linear-gradient(145deg,rgba(16,31,49,.96),#0d1422 72%)}
+.live-activity-status{display:flex;align-items:center;gap:7px;color:#8fa6c2;font-size:9px;white-space:nowrap}
+.live-activity-dot{width:7px;height:7px;border-radius:50%;background:#55d8b2;box-shadow:0 0 10px rgba(85,216,178,.65);animation:live-pulse 1.8s ease-in-out infinite}
+.live-activity-table td:first-child{min-width:125px;color:#a9bdd4;font-variant-numeric:tabular-nums}
+.live-activity-table td:nth-child(2){min-width:180px}
+.live-activity-table td:nth-child(3){min-width:145px}
+.live-activity-location{display:inline-flex;align-items:center;gap:5px;color:#a9c9e5}
+.live-activity-location svg{flex:none;color:#69c8ef}
+@keyframes live-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:600px){.live-activity-status{white-space:normal;font-size:8px}.live-activity-table td{padding:11px 9px}}
