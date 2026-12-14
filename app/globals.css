@@ -82,6 +82,12 @@ button { cursor: pointer; }
 .directory-heading { align-items:end; }
 .result-count { padding:8px 11px; color:#a9c9e9; background:#101f32; border:1px solid var(--line); border-radius:8px; font-size:11px; white-space:nowrap; }
 .directory-controls { margin-bottom:23px; }
+.directory-toolbar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+.directory-toolbar .directory-search { margin:0; }
+.directory-sort { display:flex; align-items:center; gap:9px; color:#91a5bd; font-size:11px; }
+.directory-sort select { padding:10px 30px 10px 11px; color:#dcecff; background:#0e1725; border:1px solid var(--line); border-radius:9px; font-size:11px; }
+.directory-sort select:focus-visible { outline:2px solid #65baff; outline-offset:2px; }
+@media(max-width:600px){ .directory-toolbar { align-items:stretch; } .directory-toolbar .directory-search { flex:1 1 100%; max-width:none; } .directory-sort { justify-content:space-between; } }
 .directory-search { display:flex; align-items:center; gap:10px; max-width:420px; padding:12px 14px; margin-bottom:16px; color:#8fa6c2; background:#0e1725; border:1px solid var(--line); border-radius:9px; }
 .directory-search input { color:#e9f2ff; }
 .directory-search input::placeholder { color:#71839b; }
