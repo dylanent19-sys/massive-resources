@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import Link from "next/link";
 import {ArrowLeft,ArrowUpRight,Layers3} from "lucide-react";
@@ -6,12 +7,44 @@ import ResourceDetailImage from "./ResourceDetailImage";
 
 export const dynamic="force-dynamic";
 
-export default async function ResourcePage({params}:{params:{slug:string}}){
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
- if(!url||!key)notFound();
+type PageProps={params:{slug:string}};
 
+async function getPublishedResource(slug:string){
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+ if(!url||!key)return null;
  const db=createClient(url,key);
- const {data:r}=await db.from("resources").select("*").eq("slug",params.slug).eq("status","published").maybeSingle();
+ const {data}=await db.from("resources").select("*").eq("slug",slug).eq("status","published").maybeSingle();
+ return data;
+}
+
+export async function generateMetadata({params}:PageProps):Promise<Metadata>{
+ const r=await getPublishedResource(params.slug);
+ if(!r)return {title:"Resource not found",robots:{index:false,follow:false}};
+ const canonical=`/resources/${r.slug}`;
+ const image=r.image_url||undefined;
+ return {
+  title:r.title,
+  description:r.description||`Discover ${r.title} on MASSIVE RESOURCES.`,
+  alternates:{canonical},
+  openGraph:{
+   type:"website",
+   title:r.title,
+   description:r.description||`Discover ${r.title} on MASSIVE RESOURCES.`,
+   url:canonical,
+   siteName:"MASSIVE RESOURCES",
+   ...(image?{images:[{url:image,alt:`${r.title} preview`}]}:{})
+  },
+  twitter:{
+   card:image?"summary_large_image":"summary",
+   title:r.title,
+   description:r.description||`Discover ${r.title} on MASSIVE RESOURCES.`,
+   ...(image?{images:[image]}:{})
+  }
+ };
+}
+
+export default async function ResourcePage({params}:PageProps){
+ const r=await getPublishedResource(params.slug);
  if(!r)notFound();
 
  let fallbackImage="";
