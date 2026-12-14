@@ -282,3 +282,9 @@ button { cursor: pointer; }
 
 /* Featured resource highlights on category pages */
 .category-featured-section{width:min(1040px,calc(100% - 36px));margin:0 auto;padding:42px 0 8px}.category-featured-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:9px 0 20px}.category-featured-heading h2{margin:0 0 7px;font-size:clamp(22px,4vw,29px);letter-spacing:-.035em}.category-featured-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}.category-featured-count{padding:7px 10px;color:#9fe5e0;background:rgba(38,151,146,.1);border:1px solid rgba(83,207,194,.2);border-radius:20px;font-size:9px;white-space:nowrap}.category-featured-card{background:linear-gradient(145deg,#142b43,#0b1726 78%);border-color:rgba(91,174,255,.24)}.category-featured-card:hover{border-color:rgba(91,174,255,.55)}@media(max-width:700px){.category-featured-section{padding:30px 0 0}.category-featured-heading{align-items:flex-start;flex-direction:column}}
+
+/* Recently added homepage resources */
+.recently-added-section{padding-top:48px;padding-bottom:65px}
+.recently-added-badge{padding:5px 8px;color:#91e2d4;background:rgba(46,170,145,.12);border:1px solid rgba(83,207,194,.2);border-radius:20px;font-size:8px;font-weight:800;letter-spacing:.1em}
+.recently-added-grid .resource-card{min-height:190px}
+@media(max-width:760px){.recently-added-section{padding-top:35px;padding-bottom:48px}}
