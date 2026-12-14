@@ -5,79 +5,80 @@ import Link from "next/link";
 import {ArrowLeft,Eye,Users,CalendarDays,Globe,RefreshCw} from "lucide-react";
 import {getSupabase} from "../../../lib/supabase";
 
-type Summary={total_visitors:number;total_page_views:number;visitors_today:number;visitors_7d:number;visitors_30d:number;page_views_today:number;page_views_7d:number;page_views_30d:number};
+type Summary={total_visitors:number;total_page_views:number};
 type Trend={day:string;visitors:number;page_views:number};
 type PageStat={path:string;page_views:number;unique_visitors:number};
 type SourceStat={source:string;page_views:number;unique_visitors:number};
-type Retention={new_visitors_30d:number;returning_visitors_30d:number};
+type RegionStat={country:string;region:string;page_views:number;unique_visitors:number};
+type Retention={new_visitors:number;returning_visitors:number};
+type DashboardData={summary:Summary;trends:Trend[];pages:PageStat[];sources:SourceStat[];regions:RegionStat[];retention:Retention};
 const n=(v:number)=>Number(v||0).toLocaleString();
 const dateLabel=(v:string)=>new Date(v+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const ranges=[{days:1,label:"Today"},{days:7,label:"7 days"},{days:30,label:"30 days"},{days:90,label:"90 days"}];
 
 export default function VisitorAnalyticsPage(){
  const [checking,setChecking]=useState(true),[loading,setLoading]=useState(false),[message,setMessage]=useState("");
- const [summary,setSummary]=useState<Summary|null>(null),[trends,setTrends]=useState<Trend[]>([]),[pages,setPages]=useState<PageStat[]>([]),[sources,setSources]=useState<SourceStat[]>([]),[retention,setRetention]=useState<Retention|null>(null);
- async function load(){
+ const [range,setRange]=useState(30);
+ const [data,setData]=useState<DashboardData|null>(null);
+
+ async function load(days:number=range){
   setLoading(true);setMessage("");
   const db=getSupabase();
-  const results=await Promise.all([
-   db.rpc("get_admin_visitor_analytics"),
-   db.rpc("get_admin_visitor_daily_trends"),
-   db.rpc("get_admin_visitor_page_stats"),
-   db.rpc("get_admin_visitor_source_stats"),
-   db.rpc("get_admin_visitor_retention_stats")
-  ]);
-  const failed=results.find(r=>r.error);
-  if(failed){setMessage(failed.error?.message||"Some visitor analytics could not be loaded.");setLoading(false);return}
-  setSummary(((results[0].data||[])[0]||null) as Summary|null);
-  setTrends((results[1].data||[]) as Trend[]);
-  setPages((results[2].data||[]) as PageStat[]);
-  setSources((results[3].data||[]) as SourceStat[]);
-  setRetention(((results[4].data||[])[0]||null) as Retention|null);
+  const {data:result,error}=await db.rpc("get_admin_visitor_range_dashboard",{p_days:days});
+  if(error){setMessage(error.message||"Visitor analytics could not be loaded.");setLoading(false);return}
+  if(!result){setMessage("No visitor analytics data was returned.");setLoading(false);return}
+  setData(result as DashboardData);
   setLoading(false);
  }
+
  useEffect(()=>{
   let alive=true;
   async function verify(){
-   const db=getSupabase();const {data}=await db.auth.getUser();
+   const db=getSupabase();const {data:authData}=await db.auth.getUser();
    if(!alive)return;
-   if(!data.user){setMessage("Please sign in through the administrator page first.");setChecking(false);return}
-   const {data:admin,error}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
+   if(!authData.user){setMessage("Please sign in through the administrator page first.");setChecking(false);return}
+   const {data:admin,error}=await db.from("admin_users").select("user_id").eq("user_id",authData.user.id).maybeSingle();
    if(!alive)return;
    if(error||!admin){setMessage("This account is not authorised to view visitor analytics.");setChecking(false);return}
-   setChecking(false);await load();
+   setChecking(false);await load(30);
   }
   void verify();return()=>{alive=false};
  },[]);
+
+ const trends=data?.trends||[];
  const maxViews=Math.max(1,...trends.map(x=>Number(x.page_views||0)));
  const chartPoints=useMemo(()=>trends.map((x,i)=>({x:12+(i/Math.max(1,trends.length-1))*576,y:150-(Number(x.page_views||0)/maxViews)*126})),[trends,maxViews]);
  const line=chartPoints.map(p=>p.x+","+p.y).join(" ");
  if(checking)return <main className="admin-shell">Checking administrator access…</main>;
- if(message&&!summary)return <main className="admin-shell"><section className="analytics-access"><Eye size={30}/><h1>Visitor analytics unavailable</h1><p>{message}</p><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Back to admin</Link></section></main>;
+ if(message&&!data)return <main className="admin-shell"><section className="analytics-access"><Eye size={30}/><h1>Visitor analytics unavailable</h1><p>{message}</p><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Back to admin</Link></section></main>;
+
  return <main className="admin-shell analytics-shell">
   <div className="admin-top"><div><div className="section-kicker">MASSIVE RESOURCES</div><h1>Visitor analytics</h1><p>Understand your audience and how people discover the directory.</p></div><div className="analytics-header-actions"><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Admin dashboard</Link><button className="admin-secondary" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> {loading?"Refreshing…":"Refresh"}</button></div></div>
+  <section className="analytics-panel visitor-range-panel"><div><div className="section-kicker">DATE RANGE</div><h2>Analytics period</h2></div><div className="visitor-range-buttons">{ranges.map(item=><button key={item.days} type="button" className={range===item.days?"visitor-range-button active":"visitor-range-button"} onClick={()=>{setRange(item.days);void load(item.days)}} disabled={loading}>{item.label}</button>)}</div></section>
   {message&&<p className="admin-message">{message}</p>}
-  {loading&&!summary?<p>Loading visitor analytics…</p>:<>
+  {loading&&!data?<p>Loading visitor analytics…</p>:data&&<>
    <div className="analytics-stat-grid visitor-stat-grid">
-    <article className="analytics-stat"><span>Total unique visitors</span><strong>{n(summary?.total_visitors||0)}</strong><small><Users size={13}/> All recorded time</small></article>
-    <article className="analytics-stat"><span>Total page views</span><strong>{n(summary?.total_page_views||0)}</strong><small><Eye size={13}/> All recorded time</small></article>
-    <article className="analytics-stat"><span>Visitors today</span><strong>{n(summary?.visitors_today||0)}</strong><small>Since midnight · database time</small></article>
-    <article className="analytics-stat"><span>Visitors · 7 days</span><strong>{n(summary?.visitors_7d||0)}</strong><small>Rolling 7-day period</small></article>
-    <article className="analytics-stat"><span>Visitors · 30 days</span><strong>{n(summary?.visitors_30d||0)}</strong><small>Rolling 30-day period</small></article>
-    <article className="analytics-stat"><span>Page views today</span><strong>{n(summary?.page_views_today||0)}</strong><small>Since midnight · database time</small></article>
+    <article className="analytics-stat"><span>Unique visitors</span><strong>{n(data.summary?.total_visitors||0)}</strong><small><Users size={13}/> Selected period</small></article>
+    <article className="analytics-stat"><span>Page views</span><strong>{n(data.summary?.total_page_views||0)}</strong><small><Eye size={13}/> Selected period</small></article>
+    <article className="analytics-stat"><span>Countries / regions</span><strong>{n(data.regions?.filter(r=>r.country!=="Unknown").length||0)}</strong><small><Globe size={13}/> Recorded combinations</small></article>
    </div>
-   <section className="analytics-panel"><div className="analytics-panel-heading"><div><div className="section-kicker">AUDIENCE ACTIVITY</div><h2>Daily page views · last 30 days</h2></div><span><CalendarDays size={13}/> 30 days</span></div>
-    {trends.length?<div className="visitor-chart-wrap"><svg viewBox="0 0 600 180" role="img" aria-label="Daily page views over the last 30 days"><line x1="12" y1="150" x2="588" y2="150" stroke="rgba(148,174,213,.2)" strokeWidth="1"/><line x1="12" y1="87" x2="588" y2="87" stroke="rgba(148,174,213,.12)" strokeDasharray="4 5"/><polyline points={line} fill="none" stroke="#55c8ef" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>{chartPoints.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="2.8" fill="#8bdcff"/>)}</svg><div className="visitor-chart-labels"><span>{dateLabel(trends[0].day)}</span><span>{dateLabel(trends[Math.floor((trends.length-1)/2)].day)}</span><span>{dateLabel(trends[trends.length-1].day)}</span></div></div>:<p className="analytics-empty">Daily activity will appear as visitors browse the website.</p>}
+   <section className="analytics-panel"><div className="analytics-panel-heading"><div><div className="section-kicker">AUDIENCE ACTIVITY</div><h2>Daily page views</h2></div><span><CalendarDays size={13}/> {ranges.find(x=>x.days===range)?.label}</span></div>
+    {trends.length?<div className="visitor-chart-wrap"><svg viewBox="0 0 600 180" role="img" aria-label="Daily page views for selected date range"><line x1="12" y1="150" x2="588" y2="150" stroke="rgba(148,174,213,.2)" strokeWidth="1"/><line x1="12" y1="87" x2="588" y2="87" stroke="rgba(148,174,213,.12)" strokeDasharray="4 5"/><polyline points={line} fill="none" stroke="#55c8ef" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>{chartPoints.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="2.8" fill="#8bdcff"/>)}</svg><div className="visitor-chart-labels"><span>{dateLabel(trends[0].day)}</span><span>{dateLabel(trends[Math.floor((trends.length-1)/2)].day)}</span><span>{dateLabel(trends[trends.length-1].day)}</span></div></div>:<p className="analytics-empty">Daily activity will appear as visitors browse the website.</p>}
+   </section>
+   <section className="analytics-panel"><div className="analytics-panel-heading"><div><div className="section-kicker">GEOGRAPHIC REACH</div><h2>Visitors by country and region</h2></div><Globe size={17}/></div>
+    {data.regions?.length?<div className="analytics-table-wrap"><table className="analytics-table"><thead><tr><th>Country</th><th>State / region</th><th>Visitors</th><th>Page views</th></tr></thead><tbody>{data.regions.map((row,i)=><tr key={row.country+"-"+row.region+"-"+i}><td><strong>{row.country}</strong></td><td>{row.region}</td><td>{n(row.unique_visitors)}</td><td>{n(row.page_views)}</td></tr>)}</tbody></table></div>:<p className="analytics-empty">Regional data will appear as new visits are recorded.</p>}
+    <p className="analytics-note">Location is approximate and depends on the visitor's network. Older visits recorded before regional tracking may appear as Unknown.</p>
    </section>
    <div className="visitor-insight-grid">
     <section className="analytics-panel"><div className="analytics-panel-heading"><div><div className="section-kicker">TOP CONTENT</div><h2>Most viewed pages</h2></div><span>Top 20</span></div>
-     {pages.length?<div className="analytics-table-wrap"><table className="analytics-table"><thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead><tbody>{pages.map(row=><tr key={row.path}><td><strong>{row.path}</strong></td><td>{n(row.page_views)}</td><td>{n(row.unique_visitors)}</td></tr>)}</tbody></table></div>:<p className="analytics-empty">No page data yet.</p>}
+     {data.pages?.length?<div className="analytics-table-wrap"><table className="analytics-table"><thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead><tbody>{data.pages.map(row=><tr key={row.path}><td><strong>{row.path}</strong></td><td>{n(row.page_views)}</td><td>{n(row.unique_visitors)}</td></tr>)}</tbody></table></div>:<p className="analytics-empty">No page data yet.</p>}
     </section>
     <section className="analytics-panel"><div className="analytics-panel-heading"><div><div className="section-kicker">DISCOVERY</div><h2>Traffic sources</h2></div><Globe size={17}/></div>
-     {sources.length?<div className="analytics-table-wrap"><table className="analytics-table"><thead><tr><th>Source</th><th>Views</th><th>Visitors</th></tr></thead><tbody>{sources.map(row=><tr key={row.source}><td><strong>{row.source||"Unknown"}</strong></td><td>{n(row.page_views)}</td><td>{n(row.unique_visitors)}</td></tr>)}</tbody></table></div>:<p className="analytics-empty">Traffic source data will appear as visits are recorded.</p>}
+     {data.sources?.length?<div className="analytics-table-wrap"><table className="analytics-table"><thead><tr><th>Source</th><th>Views</th><th>Visitors</th></tr></thead><tbody>{data.sources.map(row=><tr key={row.source}><td><strong>{row.source||"Unknown"}</strong></td><td>{n(row.page_views)}</td><td>{n(row.unique_visitors)}</td></tr>)}</tbody></table></div>:<p className="analytics-empty">Traffic source data will appear as visits are recorded.</p>}
     </section>
    </div>
-   <section className="analytics-panel"><div className="analytics-panel-heading"><div><div className="section-kicker">AUDIENCE RETENTION</div><h2>New vs returning visitors</h2></div><span>Last 30 days</span></div>
-    <div className="analytics-stat-grid visitor-retention-grid"><article className="analytics-stat"><span>New visitors</span><strong>{n(retention?.new_visitors_30d||0)}</strong><small>First recorded visit within 30 days</small></article><article className="analytics-stat"><span>Returning visitors</span><strong>{n(retention?.returning_visitors_30d||0)}</strong><small>First recorded before the last 30 days</small></article></div>
+   <section className="analytics-panel"><div className="analytics-panel-heading"><div><div className="section-kicker">AUDIENCE RETENTION</div><h2>New vs returning visitors</h2></div><span>Selected period</span></div>
+    <div className="analytics-stat-grid visitor-retention-grid"><article className="analytics-stat"><span>New visitors</span><strong>{n(data.retention?.new_visitors||0)}</strong><small>First recorded visit during this period</small></article><article className="analytics-stat"><span>Returning visitors</span><strong>{n(data.retention?.returning_visitors||0)}</strong><small>First recorded before this period</small></article></div>
    </section>
   </>}
   <p className="analytics-note">Visitor counts use anonymous browser identifiers. Clearing browser storage or changing devices can cause one person to be counted as a new visitor. Traffic sources are based on the source value recorded by the tracker.</p>
