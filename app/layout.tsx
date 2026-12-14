@@ -11,6 +11,9 @@ export const metadata:Metadata={
   },
   description:"Discover useful websites, free online resources, AI tools and digital opportunities in one place.",
   alternates:{canonical:"/"},
+  verification:{
+    google:"9K8f7cx9cigoO_hN-XfhYK2_KxNUKUK9y2AXKjIyvP0"
+  },
   openGraph:{
     type:"website",
     siteName:"MASSIVE RESOURCES",
