@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import "./globals.css";
+import VisitorTracker from "../components/VisitorTracker";
 
 const siteUrl="https://massive-resources.vercel.app";
 
@@ -46,5 +47,6 @@ export default function RootLayout({children}:{children:React.ReactNode}){
   return <html lang="en"><body>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(websiteStructuredData).replace(/</g,"\\u003c")}}/>
     {children}
+    <VisitorTracker/>
   </body></html>;
 }
