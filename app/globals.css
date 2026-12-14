@@ -418,3 +418,22 @@ button { cursor: pointer; }
 .online-visitors-number{display:flex;align-items:center;gap:9px;color:#e8f7ff;font-size:30px;font-weight:800;letter-spacing:-.04em}
 .online-visitors-number small{color:#91a8c2;font-size:11px;font-weight:600;letter-spacing:0}
 @media(max-width:600px){.announcement{flex-wrap:wrap}.online-count-badge{margin-left:2px}.online-visitors-panel{align-items:flex-start;flex-direction:column}.online-visitors-number{font-size:26px}}
+
+
+/* Member authentication */
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(circle at 50% 0%,rgba(55,130,220,.13),transparent 42%),var(--bg)}
+.auth-card{width:min(100%,460px);padding:30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#101b2d,#0b1220);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.auth-card>.brand{display:inline-flex;margin-bottom:30px}
+.auth-card .section-kicker{margin-bottom:9px}
+.auth-card h1{font-size:30px;letter-spacing:-.04em;margin:0 0 9px}
+.auth-card>p:not(.auth-switch){color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 23px}
+.auth-card label{display:grid;gap:7px;margin:15px 0;color:#c6d4e6;font-size:12px;font-weight:700}
+.auth-card input{width:100%;min-height:45px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#080f1c;color:var(--text);outline:none}
+.auth-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(76,156,255,.12)}
+.auth-card label small{color:var(--muted);font-weight:400}
+.auth-card>.admin-primary{width:100%;justify-content:center;margin-top:9px}
+.auth-switch{margin:19px 0 0;color:var(--muted);font-size:12px;text-align:center}
+.auth-switch a{color:#75c8ff;font-weight:700}
+.auth-card .admin-back{display:block;margin-top:20px;text-align:center}
+.auth-success{padding:12px;border:1px solid rgba(80,217,178,.25);border-radius:9px;background:rgba(80,217,178,.08);color:#a9f2d8;font-size:12px;line-height:1.5}
+@media(max-width:480px){.auth-card{padding:23px 19px}.auth-card h1{font-size:26px}}
