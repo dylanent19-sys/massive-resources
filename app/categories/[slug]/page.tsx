@@ -26,6 +26,20 @@ function getDatabase(){
  return createClient(url,key);
 }
 function getCategory(slug:string){return categories.find(item=>item.slug===slug);}
+
+const categoryFaqs:Record<string,{question:string;answer:string}[]>={
+ "ai-tools":[{question:"What can I find in AI Tools?",answer:"Explore AI resources for writing, research, design, productivity and automation. Check each listing for its features and current pricing."},{question:"Are all AI tools free?",answer:"No. Listings may be free, freemium or paid. Review the provider's website before signing up."}],
+ "online-tools":[{question:"What are online tools?",answer:"They are web-based services for everyday tasks, such as file handling, calculations and conversions."},{question:"Do I need to install them?",answer:"Many work in a browser. Check each provider's website for device and account requirements."}],
+ "design":[{question:"What design resources are listed?",answer:"Find services for graphics, image editing and visual content creation."},{question:"Can beginners use these tools?",answer:"Some are beginner-friendly, while others offer advanced features. Review the provider's tutorials and plan details."}],
+ "productivity":[{question:"What can productivity tools help with?",answer:"They can support planning, task management, collaboration and more organised workflows."},{question:"Are productivity tools free?",answer:"Some offer free plans. Others require a subscription or charge for selected features."}],
+ "research":[{question:"What research resources can I explore?",answer:"Discover websites that help you find information, explore subjects and support your research."},{question:"Should I verify information I find?",answer:"Yes. Check important claims against reliable sources and review the original publication."}],
+ "digital-opportunities":[{question:"What are digital opportunities?",answer:"These are online platforms and resources for skills, services, work and digital projects."},{question:"Are opportunities guaranteed to earn money?",answer:"No. Results vary. Review eligibility, fees and terms carefully before participating."}],
+ "proxy-vpn":[{question:"What is the difference between a proxy and a VPN?",answer:"Both can route internet traffic, but they work differently. A VPN typically encrypts traffic between your device and the VPN service."},{question:"What should I check before choosing a provider?",answer:"Review its privacy policy, security practices, supported locations, pricing and acceptable-use rules."}],
+ "sms-phone-verification":[{question:"What are SMS verification services?",answer:"They provide phone-number or SMS features for supported verification workflows."},{question:"Can every website accept these numbers?",answer:"No. Services may be blocked or unsupported by some platforms. Check the provider's terms and the platform's rules."}],
+ "web-hosting":[{question:"What is web hosting?",answer:"Web hosting provides the infrastructure needed to make a website or application available online."},{question:"What should I compare when choosing hosting?",answer:"Compare pricing, renewal rates, storage, performance, backups, support and the provider's terms."}],
+ "privacy-multi-account":[{question:"What are browser profiles used for?",answer:"Separate profiles can keep browsing sessions, settings and workspaces organised."},{question:"How can I assess a privacy tool?",answer:"Read its privacy policy, data-retention terms and security documentation. Use services in line with applicable platform rules."}],
+ "download-tools":[{question:"What download tools are listed?",answer:"Explore utilities for supported files and online content. Features vary by provider."},{question:"Is every download permitted?",answer:"No. Only download content you have permission to access, and follow copyright law and each site's terms."}]
+};
 async function getResources(categoryName:string):Promise<Resource[]>{
  const db=getDatabase();
  if(!db)return [];
@@ -90,7 +104,7 @@ export default async function CategoryPage({params}:PageProps){
     <Link className="category-resource-link" href={`/resources/${resource.slug}`}>View resource details <ArrowUpRight size={15}/></Link>
    </article>)}</div>:<div className="category-empty"><h3>More resources coming soon</h3><p>We're building this collection. Explore the full directory to discover other useful websites and tools.</p><Link className="text-link" href="/#explore">Explore all resources <ArrowRight size={15}/></Link></div>}
   </section>
-  <section className="category-discover-more"><div className="section-kicker">KEEP DISCOVERING</div><h2>Explore other categories</h2><div className="category-other-links">{otherCategories.map(item=><Link key={item.slug} href={`/categories/${item.slug}`}>{item.name}<ArrowUpRight size={14}/></Link>)}</div></section>
+  <section className="category-faq" aria-labelledby="category-faq-heading"><div className="section-kicker">QUICK ANSWERS</div><h2 id="category-faq-heading">About {category.name}</h2><div className="category-faq-list">{(categoryFaqs[category.slug]||[]).map((faq,index)=><details className="category-faq-item" key={index}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div></section>\n  <section className="category-discover-more"><div className="section-kicker">KEEP DISCOVERING</div><h2>Explore other categories</h2><div className="category-other-links">{otherCategories.map(item=><Link key={item.slug} href={`/categories/${item.slug}`}>{item.name}<ArrowUpRight size={14}/></Link>)}</div></section>
   <footer className="detail-footer"><Link href="/#categories">All categories <ArrowUpRight size={14}/></Link><span>© {new Date().getFullYear()} MASSIVE RESOURCES</span></footer>
  </main>;
 }
