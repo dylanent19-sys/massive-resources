@@ -23,6 +23,7 @@ export default function VisitorAnalyticsPage(){
  const [data,setData]=useState<DashboardData|null>(null);
  const [recentVisits,setRecentVisits]=useState<RecentVisit[]>([]);
  const [activityError,setActivityError]=useState("");
+ const [onlineCount,setOnlineCount]=useState(0);
 
  async function loadActivity(){
   const db=getSupabase();
@@ -30,6 +31,12 @@ export default function VisitorAnalyticsPage(){
   if(error){setActivityError(error.message||"Live activity could not be loaded.");return}
   setRecentVisits((result||[]) as RecentVisit[]);
   setActivityError("");
+ }
+
+ async function loadOnlineCount(){
+  const {data:result,error}=await getSupabase().rpc("get_live_visitor_count");
+  if(error){console.error("Live visitor count failed:",error.message);return}
+  setOnlineCount(Number(result||0));
  }
 
  async function load(days:number=range){
@@ -51,10 +58,12 @@ export default function VisitorAnalyticsPage(){
    const {data:admin,error}=await db.from("admin_users").select("user_id").eq("user_id",authData.user.id).maybeSingle();
    if(!alive)return;
    if(error||!admin){setMessage("This account is not authorised to view visitor analytics.");setChecking(false);return}
-   setChecking(false);await load(30);await loadActivity();
+   setChecking(false);await load(30);await loadActivity();await loadOnlineCount();
   }
   void verify();return()=>{alive=false};
  },[]);
+
+ useEffect(()=>{const interval=window.setInterval(()=>void loadOnlineCount(),15000);return()=>window.clearInterval(interval)},[]);
 
  const trends=data?.trends||[];
  const maxViews=Math.max(1,...trends.map(x=>Number(x.page_views||0)));
@@ -67,6 +76,7 @@ export default function VisitorAnalyticsPage(){
   <div className="admin-top"><div><div className="section-kicker">MASSIVE RESOURCES</div><h1>Visitor analytics</h1><p>Understand your audience and how people discover the directory.</p></div><div className="analytics-header-actions"><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Admin dashboard</Link><button className="admin-secondary" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> {loading?"Refreshing…":"Refresh"}</button></div></div>
   <section className="analytics-panel visitor-range-panel"><div><div className="section-kicker">DATE RANGE</div><h2>Analytics period</h2></div><div className="visitor-range-buttons">{ranges.map(item=><button key={item.days} type="button" className={range===item.days?"visitor-range-button active":"visitor-range-button"} onClick={()=>{setRange(item.days);void load(item.days)}} disabled={loading}>{item.label}</button>)}</div></section>
   {message&&<p className="admin-message">{message}</p>}
+  <section className="analytics-panel online-visitors-panel"><div><div className="section-kicker">LIVE AUDIENCE</div><h2>Currently online</h2><p>Visitors active in the last two minutes.</p></div><div className="online-visitors-number"><span className="online-count-dot"/>{onlineCount.toLocaleString()} <small>online</small></div></section>
   <section className="analytics-panel live-activity-panel">
    <div className="analytics-panel-heading">
     <div><div className="section-kicker"><Activity size={13}/> LIVE MONITOR</div><h2>Recent visitor activity</h2></div>
