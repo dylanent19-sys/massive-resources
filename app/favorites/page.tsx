@@ -8,8 +8,6 @@ import FavoriteButton from "../../components/FavoriteButton";
 import {useAuth} from "../../components/AuthProvider";
 
 const STORAGE_KEY="massive-resources-favourites";
-function readIds():string[]{try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[]}catch{return[]}}
-
 export default function FavoritesPage(){
  const {user,loading:authLoading}=useAuth();
  const [resources,setResources]=useState<Resource[]>([]);
