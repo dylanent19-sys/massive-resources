@@ -1,18 +1,24 @@
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import Link from "next/link";
-import {ArrowLeft,ArrowUpRight,Layers3} from "lucide-react";
+import {ArrowLeft,ArrowUpRight,Layers3,Sparkles} from "lucide-react";
 import {createClient} from "@supabase/supabase-js";
 import ResourceDetailImage from "./ResourceDetailImage";
 
 export const dynamic="force-dynamic";
 
 type PageProps={params:{slug:string}};
+type RelatedResource={id:string;title:string;slug:string;description:string;category:string;image_url:string|null};
 
-async function getPublishedResource(slug:string){
+function getDatabase(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  if(!url||!key)return null;
- const db=createClient(url,key);
+ return createClient(url,key);
+}
+
+async function getPublishedResource(slug:string){
+ const db=getDatabase();
+ if(!db)return null;
  const {data}=await db.from("resources").select("*").eq("slug",slug).eq("status","published").maybeSingle();
  return data;
 }
@@ -47,6 +53,20 @@ export default async function ResourcePage({params}:PageProps){
  const r=await getPublishedResource(params.slug);
  if(!r)notFound();
 
+ const db=getDatabase();
+ let relatedResources:RelatedResource[]=[];
+ if(db&&r.category){
+  const {data}=await db.from("resources")
+   .select("id,title,slug,description,category,image_url")
+   .eq("status","published")
+   .eq("category",r.category)
+   .neq("slug",r.slug)
+   .order("is_featured",{ascending:false})
+   .order("created_at",{ascending:false})
+   .limit(3);
+  relatedResources=(data||[]) as RelatedResource[];
+ }
+
  let fallbackImage="";
  try{
   fallbackImage=`https://www.google.com/s2/favicons?domain=${new URL(r.official_url).hostname}&sz=256`;
@@ -74,6 +94,14 @@ export default async function ResourcePage({params}:PageProps){
   name:r.title,
   description:r.description||`Discover ${r.title} on MASSIVE RESOURCES.`,
   url:pageUrl,
+  breadcrumb:{
+   "@type":"BreadcrumbList",
+   itemListElement:[
+    {"@type":"ListItem",position:1,name:"Home",item:"https://massive-resources.vercel.app/"},
+    {"@type":"ListItem",position:2,name:r.category,item:"https://massive-resources.vercel.app/#categories"},
+    {"@type":"ListItem",position:3,name:r.title,item:pageUrl}
+   ]
+  },
   isPartOf:{
    "@type":"WebSite",
    name:"MASSIVE RESOURCES",
@@ -92,14 +120,39 @@ export default async function ResourcePage({params}:PageProps){
     </Link>
     <Link className="text-link" href="/"><ArrowLeft size={16}/> Back to directory</Link>
    </header>
+   <nav className="detail-breadcrumb" aria-label="Breadcrumb">
+    <Link href="/">Home</Link><span>/</span><Link href="/#categories">{r.category}</Link><span>/</span><span aria-current="page">{r.title}</span>
+   </nav>
    <article className="detail-card">
+    <div className="detail-eyebrow"><Sparkles size={14}/> RESOURCE SPOTLIGHT</div>
     <span className="resource-category">{r.category}</span>
     <h1>{r.title}</h1>
-    <p>{r.description}</p>
+    <p className="detail-intro">{r.description||`Explore ${r.title}, listed in the ${r.category} collection at MASSIVE RESOURCES.`}</p>
     {imageSrc&&<ResourceDetailImage src={imageSrc} fallbackSrc={fallbackImage} alt={`${r.title} logo or preview`}/>}
-    <a className="telegram-button" href={`/go/${r.slug}`}>Visit website <ArrowUpRight size={17}/></a>
+    <section className="detail-overview" aria-labelledby="overview-heading">
+     <h2 id="overview-heading">About {r.title}</h2>
+     <p>{r.description||`This resource is included in our ${r.category} directory to help visitors discover useful websites and online services.`}</p>
+     <div className="detail-facts">
+      <div><span>Directory category</span><strong>{r.category}</strong></div>
+      <div><span>Listing</span><strong>{r.is_affiliate?"Partner resource":"Curated resource"}</strong></div>
+     </div>
+    </section>
+    <a className="telegram-button" href={`/go/${r.slug}`} rel="nofollow sponsored">Visit website <ArrowUpRight size={17}/></a>
+    <p className="detail-visit-note">You'll be taken to the resource's website. Some listings may use an affiliate link.</p>
     <p className="affiliate-disclosure">Some links on MASSIVE RESOURCES are affiliate links. We may earn a commission if you make a purchase through them, at no extra cost to you.</p>
    </article>
+   {relatedResources.length>0&&<section className="related-section" aria-labelledby="related-heading">
+    <div className="related-heading"><div className="section-kicker">KEEP EXPLORING</div><h2 id="related-heading">More in {r.category}</h2><p>Discover other resources from the same category.</p></div>
+    <div className="related-grid">
+     {relatedResources.map(item=><article className="related-card" key={item.id}>
+      <span className="resource-category">{item.category}</span>
+      <h3><Link href={`/resources/${item.slug}`}>{item.title}</Link></h3>
+      <p>{item.description}</p>
+      <Link className="related-link" href={`/resources/${item.slug}`}>View resource <ArrowUpRight size={15}/></Link>
+     </article>)}
+    </div>
+   </section>}
+   <footer className="detail-footer"><Link href="/">Explore all resources <ArrowUpRight size={14}/></Link><span>© {new Date().getFullYear()} MASSIVE RESOURCES</span></footer>
   </main>
  );
 }
