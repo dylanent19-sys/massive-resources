@@ -35,9 +35,13 @@ export default function VisitorTracker(){
         session_id:sessionId,
         path:pathname.slice(0,500),
         source
+      }).then(({error})=>{
+        if(error) console.error("Visitor tracking insert failed:",error.message,error.code);
+      }).catch((error)=>{
+        console.error("Visitor tracking request failed:",error);
       });
-    }catch{
-      // Tracking must never interfere with normal page navigation.
+    }catch(error){
+      console.error("Visitor tracking setup failed:",error);
     }
   },[pathname]);
   return null;
