@@ -2,7 +2,7 @@
 
 import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
-import {ArrowLeft,BarChart3,ExternalLink,MousePointerClick,TrendingUp} from "lucide-react";
+import {ArrowLeft,BarChart3,MousePointerClick,TrendingUp} from "lucide-react";
 import {getSupabase} from "../../../lib/supabase";
 
 type AnalyticsRow={resource_id:string;title:string;category:string;is_affiliate:boolean;total_clicks:number;clicks_today:number;clicks_7d:number;clicks_30d:number};
@@ -35,9 +35,11 @@ export default function AnalyticsPage(){
  },[]);
  const totals=useMemo(()=>rows.reduce((sum,row)=>({all:sum.all+Number(row.total_clicks||0),today:sum.today+Number(row.clicks_today||0),week:sum.week+Number(row.clicks_7d||0),month:sum.month+Number(row.clicks_30d||0),affiliate:sum.affiliate+(row.is_affiliate?Number(row.total_clicks||0):0)}),{all:0,today:0,week:0,month:0,affiliate:0}),[rows]);
  const categories=useMemo(()=>{
-  const grouped=new Map<string,number>();
-  rows.forEach(row=>grouped.set(row.category,(grouped.get(row.category)||0)+Number(row.total_clicks||0)));
-  return [...grouped.entries()].sort((a,b)=>b[1]-a[1]);
+  const grouped:Record<string,number>={};
+  rows.forEach(row=>{
+   grouped[row.category]=(grouped[row.category]||0)+Number(row.total_clicks||0);
+  });
+  return Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
  },[rows]);
  if(checking)return <main className="admin-shell">Checking administrator access…</main>;
  if(message&&!rows.length)return <main className="admin-shell"><section className="analytics-access"><BarChart3 size={30}/><h1>Analytics unavailable</h1><p>{message}</p><Link className="admin-secondary" href="/admin"><ArrowLeft size={15}/> Back to admin</Link></section></main>;
