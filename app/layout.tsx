@@ -25,6 +25,23 @@ export const metadata:Metadata={
   }
 };
 
+const websiteStructuredData={
+  "@context":"https://schema.org",
+  "@type":"WebSite",
+  name:"MASSIVE RESOURCES",
+  alternateName:"Your Gateway to the Best of the Internet",
+  url:siteUrl,
+  description:"Discover useful websites, free online resources, AI tools and digital opportunities in one place.",
+  publisher:{
+    "@type":"Organization",
+    name:"MASSIVE RESOURCES",
+    url:siteUrl
+  }
+};
+
 export default function RootLayout({children}:{children:React.ReactNode}){
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(websiteStructuredData).replace(/</g,"\\u003c")}}/>
+    {children}
+  </body></html>;
 }
