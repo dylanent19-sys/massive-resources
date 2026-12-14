@@ -19,6 +19,7 @@ export function AuthProvider({children}:{children:ReactNode}){
  async function refresh(){const {data}=await getSupabase().auth.getUser();setUser(data.user)}
  useEffect(()=>{
   if(!user||typeof window==="undefined")return;
+  const userId=user.id;
   let alive=true;
   async function migrateGuestFavourites(){
    let ids:string[]=[];
@@ -28,7 +29,7 @@ export function AuthProvider({children}:{children:ReactNode}){
    const {data:valid,error:lookupError}=await db.from("resources").select("id").in("id",ids).eq("status","published");
    if(!alive)return;
    if(lookupError){console.error("Could not prepare guest favourites:",lookupError.message);return}
-   const rows=(valid||[]).map((item:{id:string})=>({user_id:user.id,resource_id:item.id}));
+   const rows=(valid||[]).map((item:{id:string})=>({user_id:userId,resource_id:item.id}));
    if(rows.length){
     const {error}=await db.from("user_favorites").upsert(rows,{onConflict:"user_id,resource_id",ignoreDuplicates:true});
     if(error){console.error("Could not sync guest favourites:",error.message);return}
