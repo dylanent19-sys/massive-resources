@@ -295,3 +295,10 @@ button { cursor: pointer; }
 .popular-resource-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;color:#9bcfff;background:rgba(65,145,220,.13);border:1px solid rgba(91,174,255,.22);border-radius:20px;font-size:8px;font-weight:800;letter-spacing:.1em}
 .popular-resources-grid .resource-card{min-height:190px}
 @media(max-width:760px){.popular-resources-section{padding-top:35px;padding-bottom:48px}}
+
+
+/* Trending resources homepage section */
+.trending-resources-section{padding-top:48px;padding-bottom:65px}
+.trending-resource-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;color:#ffd18b;background:rgba(219,148,57,.12);border:1px solid rgba(234,174,91,.24);border-radius:20px;font-size:8px;font-weight:800;letter-spacing:.1em}
+.trending-resources-grid .resource-card{min-height:190px}
+@media(max-width:760px){.trending-resources-section{padding-top:35px;padding-bottom:48px}}
