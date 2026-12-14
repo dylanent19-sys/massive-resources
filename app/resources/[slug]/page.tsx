@@ -53,6 +53,21 @@ export default async function ResourcePage({params}:PageProps){
  }catch{}
  const imageSrc=r.image_url||fallbackImage;
  const pageUrl=`https://massive-resources.vercel.app/resources/${r.slug}`;
+ const category=String(r.category||"").toLowerCase();
+ const entityType=category==="ai tools"||category==="online tools"||category==="design"||category==="productivity"||category==="download tools"
+  ?"SoftwareApplication"
+  :category==="proxy & vpn"||category==="sms & phone verification"||category==="web hosting"||category==="digital opportunities"
+   ?"Service"
+   :"Thing";
+ const mainEntity:any={
+  "@type":entityType,
+  name:r.title,
+  description:r.description||undefined,
+  url:r.official_url,
+  sameAs:r.official_url
+ };
+ if(entityType==="SoftwareApplication")mainEntity.applicationCategory=r.category;
+ if(entityType==="Service")mainEntity.serviceType=r.category;
  const structuredData={
   "@context":"https://schema.org",
   "@type":"WebPage",
@@ -64,12 +79,7 @@ export default async function ResourcePage({params}:PageProps){
    name:"MASSIVE RESOURCES",
    url:"https://massive-resources.vercel.app"
   },
-  mainEntity:{
-   "@type":"Thing",
-   name:r.title,
-   description:r.description||undefined,
-   sameAs:r.official_url
-  }
+  mainEntity
  };
 
  return (
