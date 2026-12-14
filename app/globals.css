@@ -318,3 +318,22 @@ button { cursor: pointer; }
 .resource-collapsible[open] .resource-section-toggle svg{transform:rotate(90deg)}
 .resource-collapsible .resource-grid{margin-top:20px}
 @media(max-width:600px){.resource-section-summary{padding:15px;gap:10px}.resource-section-summary strong{font-size:17px}.resource-section-summary small{font-size:11px}.resource-section-toggle{font-size:0;gap:0}.resource-section-toggle svg{width:19px;height:19px}}
+
+
+/* Save to favourites */
+.resource-card-actions{display:flex;align-items:center;gap:8px}
+.favorite-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:29px;padding:6px 8px;color:#9eb2ca;background:rgba(20,35,55,.8);border:1px solid var(--line);border-radius:7px;font-size:9px;font-weight:700;white-space:nowrap;transition:color .2s,border-color .2s,background .2s}
+.favorite-button:hover,.favorite-button.saved{color:#9ed4ff;border-color:rgba(91,174,255,.42);background:rgba(43,111,175,.17)}
+.favorite-button:focus-visible{outline:2px solid #65baff;outline-offset:2px}
+.featured-card-top .favorite-button{margin-left:auto}
+.detail-category-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.favorites-page{min-height:100vh;background:var(--bg)}
+.favorites-content{width:min(1128px,calc(100% - 38px));margin:0 auto;padding:65px 0 85px}
+.favorites-content h1{margin:12px 0 8px;font-size:clamp(32px,6vw,48px);letter-spacing:-.045em}
+.favorites-content>p{max-width:620px;color:var(--muted);font-size:13px;line-height:1.7}
+.favorites-count{display:inline-flex;margin:15px 0 23px;padding:8px 12px;color:#a9d7ff;background:#10233a;border:1px solid rgba(91,174,255,.2);border-radius:20px;font-size:10px}
+.favorites-empty{padding:48px 20px;text-align:center;color:#8fbde8;background:#0c1421;border:1px dashed rgba(137,168,205,.25);border-radius:14px}
+.favorites-empty h2{margin:13px 0 7px;color:#eef5ff;font-size:19px}
+.favorites-empty p{color:#91a2b8;font-size:12px;line-height:1.7}
+.favorites-empty a{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:10px 14px;color:#fff;background:#1d6fbd;border-radius:8px;font-size:11px;font-weight:700}
+@media(max-width:760px){.favorites-content{padding:45px 0 60px}.favorite-button{min-height:27px;padding:5px 7px}.favorite-button span{font-size:8px}}
