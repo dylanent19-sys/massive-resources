@@ -407,3 +407,14 @@ button { cursor: pointer; }
 .live-activity-location svg{flex:none;color:#69c8ef}
 @keyframes live-pulse{0%,100%{opacity:1}50%{opacity:.4}}
 @media(max-width:600px){.live-activity-status{white-space:normal;font-size:8px}.live-activity-table td{padding:11px 9px}}
+
+
+/* Live visitor presence */
+.online-count-badge{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:4px 9px;color:#bcecff;background:rgba(27,119,153,.16);border:1px solid rgba(85,216,242,.22);border-radius:30px;font-size:10px;font-weight:700;white-space:nowrap}
+.online-count-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#50d9b2;box-shadow:0 0 10px rgba(80,217,178,.75)}
+.online-visitors-panel{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.online-visitors-panel h2{margin:8px 0 5px;font-size:19px}
+.online-visitors-panel p{margin:0;color:var(--muted);font-size:11px}
+.online-visitors-number{display:flex;align-items:center;gap:9px;color:#e8f7ff;font-size:30px;font-weight:800;letter-spacing:-.04em}
+.online-visitors-number small{color:#91a8c2;font-size:11px;font-weight:600;letter-spacing:0}
+@media(max-width:600px){.announcement{flex-wrap:wrap}.online-count-badge{margin-left:2px}.online-visitors-panel{align-items:flex-start;flex-direction:column}.online-visitors-number{font-size:26px}}
