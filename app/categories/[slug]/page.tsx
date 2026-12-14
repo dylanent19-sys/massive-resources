@@ -64,6 +64,9 @@ export default async function CategoryPage({params}:PageProps){
  const category=getCategory(params.slug);
  if(!category)notFound();
  const resources=await getResources(category.name);
+ const featuredResources=resources.filter(resource=>resource.is_featured).slice(0,3);
+ const featuredIds=new Set(featuredResources.map(resource=>resource.id));
+ const regularResources=resources.filter(resource=>!featuredIds.has(resource.id));
  const otherCategories=categories.filter(item=>item.slug!==category.slug);
  const pageUrl=`${siteUrl}/categories/${category.slug}`;
  const structuredData={
@@ -95,14 +98,24 @@ export default async function CategoryPage({params}:PageProps){
    <p>{category.description}</p>
    <div className="category-page-stats"><strong>{resources.length}</strong><span>published {resources.length===1?"resource":"resources"} in this category</span></div>
   </section>
+  {featuredResources.length>0&&<section className="category-featured-section" aria-labelledby="category-featured-heading">
+   <div className="section-kicker">HANDPICKED FOR YOU</div>
+   <div className="category-featured-heading"><div><h2 id="category-featured-heading">Featured {category.name} Resources</h2><p>Standout picks worth exploring first.</p></div><span className="category-featured-count">{featuredResources.length} highlighted</span></div>
+   <div className="category-resource-grid">{featuredResources.map(resource=><article className="category-resource-card category-featured-card" key={resource.id}>
+    <div className="category-resource-meta"><span>{resource.category}</span><span className="category-featured">FEATURED</span></div>
+    <h3><Link href={"/resources/"+resource.slug}>{resource.title}</Link></h3>
+    <p>{resource.description}</p>
+    <Link className="category-resource-link" href={"/resources/"+resource.slug}>Explore featured resource <ArrowUpRight size={15}/></Link>
+   </article>)}</div>
+  </section>}
   <section className="category-results" aria-labelledby="category-results-heading">
-   <div className="category-results-heading"><div><div className="section-kicker">CURATED DISCOVERIES</div><h2 id="category-results-heading">Explore {category.name}</h2><p>Open a resource to learn more, then visit its official website.</p></div><Link className="text-link" href="/#explore">Browse all resources <ArrowRight size={15}/></Link></div>
-   {resources.length>0?<div className="category-resource-grid">{resources.map(resource=><article className="category-resource-card" key={resource.id}>
+   <div className="category-results-heading"><div><div className="section-kicker">CURATED DISCOVERIES</div><h2 id="category-results-heading">More {category.name} Resources</h2><p>Browse the full collection and open any listing for details.</p></div><Link className="text-link" href="/#explore">Browse all resources <ArrowRight size={15}/></Link></div>
+   {regularResources.length>0?<div className="category-resource-grid">{regularResources.map(resource=><article className="category-resource-card" key={resource.id}>
     <div className="category-resource-meta"><span>{resource.category}</span>{resource.is_featured&&<span className="category-featured">FEATURED</span>}</div>
     <h3><Link href={`/resources/${resource.slug}`}>{resource.title}</Link></h3>
     <p>{resource.description}</p>
     <Link className="category-resource-link" href={`/resources/${resource.slug}`}>View resource details <ArrowUpRight size={15}/></Link>
-   </article>)}</div>:<div className="category-empty"><h3>More resources coming soon</h3><p>We're building this collection. Explore the full directory to discover other useful websites and tools.</p><Link className="text-link" href="/#explore">Explore all resources <ArrowRight size={15}/></Link></div>}
+   </article>)}</div>:<div className="category-empty"><h3>More resources coming soon</h3><p>Explore the featured picks above or browse the full directory. We're building this collection. Explore the full directory to discover other useful websites and tools.</p><Link className="text-link" href="/#explore">Explore all resources <ArrowRight size={15}/></Link></div>}
   </section>
   <section className="category-faq" aria-labelledby="category-faq-heading"><div className="section-kicker">QUICK ANSWERS</div><h2 id="category-faq-heading">About {category.name}</h2><div className="category-faq-list">{(categoryFaqs[category.slug]||[]).map((faq,index)=><details className="category-faq-item" key={index}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div></section>
   <section className="category-discover-more"><div className="section-kicker">KEEP DISCOVERING</div><h2>Explore other categories</h2><div className="category-other-links">{otherCategories.map(item=><Link key={item.slug} href={`/categories/${item.slug}`}>{item.name}<ArrowUpRight size={14}/></Link>)}</div></section>
