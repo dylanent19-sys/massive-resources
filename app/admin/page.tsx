@@ -4,7 +4,8 @@ import {LogOut,Save,Trash2,Edit3,ExternalLink} from "lucide-react";
 import {getSupabase,type Resource} from "../../lib/supabase";
 type Draft={title:string;slug:string;description:string;category:string;official_url:string;affiliate_url:string;image_url:string;is_affiliate:boolean;is_featured:boolean;status:"draft"|"published"|"archived"};
 const empty:Draft={title:"",slug:"",description:"",category:"AI Tools",official_url:"",affiliate_url:"",image_url:"",is_affiliate:false,is_featured:false,status:"draft"};
-const logoFor=(r:Resource)=>{try{return `https://www.google.com/s2/favicons?domain=${new URL(r.official_url).hostname}&sz=128`}catch{return ""}};\nconst slugify=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const logoFor=(r:Resource)=>{try{return `https://www.google.com/s2/favicons?domain=${new URL(r.official_url).hostname}&sz=128`}catch{return ""}};
+const slugify=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 export default function AdminPage(){
  const db=getSupabase();const[email,setEmail]=useState(""),[password,setPassword]=useState(""),[user,setUser]=useState(""),[checking,setChecking]=useState(true),[message,setMessage]=useState(""),[rows,setRows]=useState<Resource[]>([]),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState<string|null>(null),[busy,setBusy]=useState(false),[imageFile,setImageFile]=useState<File|null>(null);
  async function load(){const{data,error}=await db.from("resources").select("*").order("created_at",{ascending:false});if(error)setMessage(error.message);else setRows((data||[]) as Resource[])}
