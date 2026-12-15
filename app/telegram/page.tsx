@@ -25,7 +25,7 @@ export default function TelegramDashboardPage(){
    if(!response.ok)throw new Error(result.error||"Could not load your Telegram profile.");
    if(alive)setProfile(result.profile||null);
   }).catch(error=>{if(alive)setProfileError(error instanceof Error?error.message:"Unable to load your profile.");});
-  getSupabase().from("resources").select("*").eq("status","published").order("created_at",{ascending:false}).limit(6).then(({data,error})=>{
+  getSupabase().from("resources").select("*").eq("status","published").order("created_at",{ascending:false}).then(({data,error})=>{
    if(!alive)return;
    if(error)console.error("Could not load dashboard resources:",error.message);
    setResources((data||[]) as Resource[]);
@@ -70,7 +70,7 @@ export default function TelegramDashboardPage(){
   </section>
   <section className="telegram-dashboard-section">
    <div className="telegram-dashboard-section-heading"><div><div className="section-kicker">LATEST DISCOVERIES</div><h2>Recently added</h2></div><Link href="/#explore">View all <ArrowUpRight size={14}/></Link></div>
-   {loading?<p className="telegram-dashboard-empty">Loading fresh discoveries…</p>:resources.length?<div className="telegram-dashboard-resource-grid">{resources.map(resource=><article key={resource.id}><span>{resource.category}</span><h3>{resource.title}</h3><p>{resource.description}</p><Link href={`/resources/${resource.slug}`}>Explore resource <ArrowRight size={14}/></Link></article>)}</div>:<p className="telegram-dashboard-empty">New discoveries will appear here soon.</p>}
+   {loading?<p className="telegram-dashboard-empty">Loading fresh discoveries…</p>:resources.length?<div className="telegram-dashboard-resource-grid">{resources.slice(0,6).map(resource=><article key={resource.id}><span>{resource.category}</span><h3>{resource.title}</h3><p>{resource.description}</p><Link href={`/resources/${resource.slug}`}>Explore resource <ArrowRight size={14}/></Link></article>)}</div>:<p className="telegram-dashboard-empty">New discoveries will appear here soon.</p>}
   </section>
   <section className="telegram-dashboard-section telegram-dashboard-saved">
    <div className="telegram-dashboard-section-heading"><div><div className="section-kicker">YOUR COLLECTION</div><h2>Saved favourites</h2></div><Link href="/favorites">View saved <ArrowUpRight size={14}/></Link></div>
