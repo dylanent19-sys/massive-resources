@@ -5,7 +5,7 @@ import {Lock,Play,RefreshCw,Unlock} from "lucide-react";
 
 declare global{
  interface Window{
-  show_12495520?:(options:{type:"end";ymid:string;requestVar:string})=>Promise<{reward_event_type?:string;event_type?:string}|void>;
+  show_12495520?:(options:{ymid:string;requestVar:string})=>Promise<{reward_event_type?:string;event_type?:string;variable2?:string}|void>;
  }
 }
 
@@ -31,15 +31,22 @@ export default function ResourceUnlock({resourceId,visitUrl}:{resourceId:string;
    const session=await response.json();
    if(!response.ok)throw new Error(session.error||"Could not prepare the ad.");
    if(typeof window.show_12495520!=="function")throw new Error("The ad service is still loading. Try again shortly.");
-   const result=await window.show_12495520({type:"end",ymid:session.ymid,requestVar:session.requestVar});
-   const rewardEventType=result&&typeof result==="object"?result.reward_event_type:undefined;
-   if(rewardEventType!=="valued"){setMessage("The ad reward was not confirmed. Please try again.");return;}
-   setMessage("Ad completed. Confirming your access…");
+   let callbackValued=false;
+   let callbackError="";
+   try{
+    const result=await window.show_12495520({ymid:session.ymid,requestVar:"premium_resource_unlock"});
+    callbackValued=!!(result&&typeof result==="object"&&result.reward_event_type==="valued");
+   }catch(error){
+    callbackError=error instanceof Error?error.message:"Ad confirmation is taking longer than expected.";
+   }
+   setMessage(callbackValued?"Ad confirmed. Verifying your unlock…":"Checking Monetag's server confirmation…");
+   // The frontend callback and server postback arrive independently.
+   // Only the server-created unlock record grants access.
    for(let i=0;i<15;i++){
     await new Promise(resolve=>setTimeout(resolve,2000));
     if(await refresh()){setMessage("Resource unlocked!");return;}
    }
-   setMessage("Your unlock is still being confirmed. Refresh this page shortly.");
+   setMessage(callbackError?"The ad could not be confirmed yet. Please try again shortly.":"Your ad is still being verified. Please refresh this page shortly.");
   }catch(error){setMessage(error instanceof Error?error.message:"Unable to unlock this resource.");}
   finally{setBusy(false)}
  };
