@@ -17,9 +17,10 @@ export default function RewardCenter(){
   const refresh=useCallback(async()=>{
     try{
       const response=await fetch("/api/telegram/rewards/balance",{cache:"no-store"});
-      if(!response.ok)return;
+      if(!response.ok)return null;
       const data=await response.json();
-      if(typeof data.points==="number")setPoints(data.points);
+      if(typeof data.points==="number"){setPoints(data.points);return data.points;}
+      return null;
     }catch{}
   },[]);
 
@@ -37,17 +38,17 @@ export default function RewardCenter(){
       const result=await window.show_12495520({type:"end",ymid:session.ymid,requestVar:session.requestVar});
       const rewardEventType=result&&typeof result==="object"?result.reward_event_type:undefined;
       if(rewardEventType==="valued"){
+        const startingPoints=points??await refresh();
         setMessage("Ad completed. Confirming your 10 points…");
-        for(let attempt=0;attempt<8;attempt++){
+        for(let attempt=0;attempt<12;attempt++){
           await new Promise(resolve=>setTimeout(resolve,2000));
-          await refresh();
-          const response=await fetch("/api/telegram/rewards/balance",{cache:"no-store"});
-          if(response.ok){
-            const data=await response.json();
-            if(typeof data.points==="number")setPoints(data.points);
+          const currentPoints=await refresh();
+          if(startingPoints!==null&&currentPoints!==null&&currentPoints>=startingPoints+10){
+            setMessage("Success! 10 points have been added to your balance.");
+            return;
           }
         }
-        setMessage("Your reward confirmation is being processed. Your balance will update shortly.");
+        setMessage("Your reward confirmation is still processing. Your balance will update shortly.");
       }else{
         setMessage("No reward was confirmed for this ad. You can try again later.");
       }
