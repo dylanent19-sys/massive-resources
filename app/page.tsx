@@ -5,7 +5,7 @@ import {ArrowRight,ArrowUpRight,Bot,BriefcaseBusiness,CheckCircle2,Code2,Compass
 import {getSupabase,type Resource} from "../lib/supabase";
 import FavoriteButton from "../components/FavoriteButton";
 const categories=[{name:"All Resources",icon:Compass},{name:"AI Tools",icon:Bot},{name:"Online Tools",icon:Wrench},{name:"Design",icon:Layers3},{name:"Productivity",icon:CheckCircle2},{name:"Research",icon:FileText},{name:"Digital Opportunities",icon:BriefcaseBusiness},{name:"Proxy & VPN",icon:ShieldCheck},{name:"SMS & Phone Verification",icon:Smartphone},{name:"Web Hosting",icon:Server},{name:"Privacy & Multi-Account",icon:Fingerprint},{name:"Download Tools",icon:Download}];
-const logoFor=(r:Resource)=>{try{return `https://www.google.com/s2/favicons?domain=${new URL(r.official_url).hostname}&sz=128`}catch{return ""}};
+const logoFor=(r:Resource)=>`/api/resources/${encodeURIComponent(r.slug)}/logo`;
 const PAGE_SIZE=12;
 const descriptions=["Discover practical AI assistants and creative tools.","Useful websites that make everyday tasks easier.","Design, edit and create visual content.","Work smarter and keep your projects organised.","Find information, insights and useful discoveries.","Explore platforms and ideas for digital work.","Explore proxy and VPN providers.","Find online SMS and phone verification services.","Discover hosting providers for websites and projects.","Manage browser profiles and multi-account workflows.","Explore download and link-management tools."];
 
