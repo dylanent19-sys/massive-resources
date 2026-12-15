@@ -11,6 +11,7 @@ type TelegramProfileData={
 };
 const STORAGE_KEY="massive-resources-favourites";
 function readSavedIds():string[]{try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[]}catch{return[]}}
+function writeSavedIds(ids:string[]){localStorage.setItem(STORAGE_KEY,JSON.stringify(ids));window.dispatchEvent(new Event("massive-favourites-change"))}
 
 export default function TelegramDashboardPage(){
  const [profile,setProfile]=useState<TelegramProfileData|null>(null);
@@ -31,11 +32,28 @@ export default function TelegramDashboardPage(){
    setResources((data||[]) as Resource[]);
    setLoading(false);
   });
+  let syncInProgress=false;
   const sync=()=>setSavedIds(readSavedIds());
   sync();
-  window.addEventListener("storage",sync);
-  window.addEventListener("massive-favourites-change",sync);
-  return()=>{alive=false;window.removeEventListener("storage",sync);window.removeEventListener("massive-favourites-change",sync)};
+  fetch("/api/telegram/favourites",{cache:"no-store"}).then(async response=>{
+   if(!response.ok)return null;
+   return response.json();
+  }).then(async result=>{
+   if(!alive||!result?.authenticated||!Array.isArray(result.resourceIds))return;
+   syncInProgress=true;
+   const merged=Array.from(new Set([...readSavedIds(),...result.resourceIds.filter((id:unknown):id is string=>typeof id==="string")]));
+   const response=await fetch("/api/telegram/favourites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"merge",resourceIds:merged})});
+   const updated=response.ok?await response.json():null;
+   if(!alive)return;
+   const ids=Array.isArray(updated?.resourceIds)?updated.resourceIds:merged;
+   writeSavedIds(ids);
+   setSavedIds(ids);
+   syncInProgress=false;
+  }).catch(error=>{syncInProgress=false;console.error("Could not sync dashboard favourites:",error)});
+  const onChange=()=>{if(!syncInProgress)sync()};
+  window.addEventListener("storage",onChange);
+  window.addEventListener("massive-favourites-change",onChange);
+  return()=>{alive=false;window.removeEventListener("storage",onChange);window.removeEventListener("massive-favourites-change",onChange)};
  },[]);
  const savedResources=useMemo(()=>savedIds.map(id=>resources.find(resource=>resource.id===id)).filter((resource):resource is Resource=>Boolean(resource)),[savedIds,resources]);
  const displayName=profile?[profile.first_name,profile.last_name].filter(Boolean).join(" "):"there";
@@ -74,7 +92,7 @@ export default function TelegramDashboardPage(){
   </section>
   <section className="telegram-dashboard-section telegram-dashboard-saved">
    <div className="telegram-dashboard-section-heading"><div><div className="section-kicker">YOUR COLLECTION</div><h2>Saved favourites</h2></div><Link href="/favorites">View saved <ArrowUpRight size={14}/></Link></div>
-   {savedResources.length?<div className="telegram-dashboard-saved-list">{savedResources.slice(0,4).map(resource=><Link key={resource.id} href={`/resources/${resource.slug}`}><span><strong>{resource.title}</strong><small>{resource.category}</small></span><ArrowUpRight size={15}/></Link>)}</div>:<p className="telegram-dashboard-empty">You haven't saved any favourites on this device yet. Browse the directory and tap Save to build your collection.</p>}
+   {savedResources.length?<div className="telegram-dashboard-saved-list">{savedResources.slice(0,4).map(resource=><Link key={resource.id} href={`/resources/${resource.slug}`}><span><strong>{resource.title}</strong><small>{resource.category}</small></span><ArrowUpRight size={15}/></Link>)}</div>:<p className="telegram-dashboard-empty">You haven't saved any favourites yet. Browse the directory and tap Save to build your collection.</p>}
   </section>
   <footer className="telegram-dashboard-footer">© {new Date().getFullYear()} MASSIVE RESOURCES <span>Discover. Learn. Create. Grow.</span></footer>
  </main>;
