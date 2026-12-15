@@ -38,7 +38,10 @@ export async function POST(request:NextRequest){
     const params=new URLSearchParams(initData);
     const hash=params.get("hash");
     if(!hash)return NextResponse.json({error:"Telegram signature is missing."},{status:401});
-    const entries=[...params.entries()].filter(([key])=>key!=="hash");
+    const entries:Array<[string,string]>=[];
+    params.forEach((value,key)=>{
+      if(key!=="hash")entries.push([key,value]);
+    });
     const dataCheckString=entries.sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>key+"="+value).join("\n");
     const secretKey=createHmac("sha256","WebAppData").update(botToken).digest();
     const expectedHash=createHmac("sha256",secretKey).update(dataCheckString).digest("hex");
