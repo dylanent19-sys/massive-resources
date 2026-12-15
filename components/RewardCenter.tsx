@@ -21,7 +21,7 @@ export default function RewardCenter(){
       const data=await response.json();
       if(typeof data.points==="number"){setPoints(data.points);return data.points;}
       return null;
-    }catch{}
+    }catch{return null;}
   },[]);
 
   useEffect(()=>{void refresh()},[refresh]);
@@ -31,6 +31,7 @@ export default function RewardCenter(){
     setBusy(true);
     setMessage("");
     try{
+      const startingPoints=await refresh();
       const start=await fetch("/api/telegram/rewards/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rewardType:"points"})});
       const session=await start.json();
       if(!start.ok)throw new Error(session.error||"Could not prepare the ad.");
@@ -38,7 +39,6 @@ export default function RewardCenter(){
       const result=await window.show_12495520({type:"end",ymid:session.ymid,requestVar:session.requestVar});
       const rewardEventType=result&&typeof result==="object"?result.reward_event_type:undefined;
       if(rewardEventType==="valued"){
-        const startingPoints=points??await refresh();
         setMessage("Ad completed. Confirming your 10 points…");
         for(let attempt=0;attempt<12;attempt++){
           await new Promise(resolve=>setTimeout(resolve,2000));
