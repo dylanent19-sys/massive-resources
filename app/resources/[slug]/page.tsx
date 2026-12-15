@@ -2,7 +2,7 @@ import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import Link from "next/link";
 import {ArrowLeft,ArrowUpRight,Layers3,Sparkles} from "lucide-react";
-import {createClient} from "@supabase/supabase-js";
+import {getSupabaseAdmin} from "../../../lib/supabase-admin";
 import ResourceDetailImage from "./ResourceDetailImage";
 import FavoriteButton from "../../../components/FavoriteButton";
 import ResourceUnlock from "../../../components/ResourceUnlock";
@@ -26,9 +26,7 @@ const relatedCategoryMap:Record<string,string[]>={
 type RelatedResource={id:string;title:string;slug:string;description:string;category:string;image_url:string|null};
 
 function getDatabase(){
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
- if(!url||!key)return null;
- return createClient(url,key);
+ try{return getSupabaseAdmin()}catch{return null}
 }
 
 async function getPublishedResource(slug:string){
