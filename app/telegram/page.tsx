@@ -79,6 +79,7 @@ export default function TelegramDashboardPage(){
    <article><span><Compass size={16}/></span><strong>{loading?"…":resources.length+"+"}</strong><small>Fresh discoveries</small></article>
    <article><span><Star size={16}/></span><strong>{profile?.is_premium?"Premium":"Member"}</strong><small>Telegram status</small></article>
   </section>
+  {profile&&<RewardCenter/>}
   <section className="telegram-dashboard-section">
    <div className="telegram-dashboard-section-heading"><div><div className="section-kicker">QUICK ACCESS</div><h2>Your shortcuts</h2></div></div>
    <div className="telegram-dashboard-shortcuts">
