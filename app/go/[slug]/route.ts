@@ -5,8 +5,7 @@ import {getSupabaseAdmin} from "../../../lib/supabase-admin";
 const siteUrl=process.env.NEXT_PUBLIC_SITE_URL||"https://massive-resources.vercel.app";
 
 export async function GET(request:NextRequest,{params}:{params:{slug:string}}){
- let db;
- try{db=getSupabaseAdmin()}catch{return NextResponse.redirect(new URL("/",siteUrl))}
+ const db=getSupabaseAdmin();
  const {data:r}=await db.from("resources").select("id,official_url,affiliate_url,requires_unlock").eq("slug",params.slug).eq("status","published").maybeSingle();
  if(!r)return NextResponse.redirect(new URL("/",siteUrl));
 
