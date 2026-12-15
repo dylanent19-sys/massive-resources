@@ -4,7 +4,6 @@ import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {ArrowLeft,ArrowRight,ArrowUpRight,Bookmark,Compass,Layers3,LogIn,Sparkles,Star,UserRound} from "lucide-react";
 import {getSupabase,type Resource} from "../../lib/supabase";
-import RewardCenter from "../../components/RewardCenter";
 
 type TelegramProfileData={
  telegram_id:number;username:string|null;first_name:string;last_name:string|null;
@@ -79,7 +78,6 @@ export default function TelegramDashboardPage(){
    <article><span><Compass size={16}/></span><strong>{loading?"…":resources.length+"+"}</strong><small>Fresh discoveries</small></article>
    <article><span><Star size={16}/></span><strong>{profile?.is_premium?"Premium":"Member"}</strong><small>Telegram status</small></article>
   </section>
-  {profile&&<RewardCenter/>}
   <section className="telegram-dashboard-section">
    <div className="telegram-dashboard-section-heading"><div><div className="section-kicker">QUICK ACCESS</div><h2>Your shortcuts</h2></div></div>
    <div className="telegram-dashboard-shortcuts">
