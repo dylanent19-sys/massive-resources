@@ -20,7 +20,7 @@ export default function FavoritesPage(){
   sync();
   window.addEventListener("storage",sync);
   window.addEventListener("massive-favourites-change",sync);
-  getSupabase().from("resources").select("*").eq("status","published").then(({data,error})=>{
+  getSupabase().from("resources").select("id,title,slug,description,category,image_url,is_affiliate,is_featured,status,created_at,updated_at,requires_unlock").eq("status","published").then(({data,error})=>{
    if(error)console.error("Could not load favourites:",error.message);
    if(alive){setResources((data||[]) as Resource[]);setLoading(false);}
   });
