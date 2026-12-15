@@ -7,7 +7,7 @@ type TelegramProfileData={
  telegram_id:number;username:string|null;first_name:string;last_name:string|null;
  photo_url:string|null;language_code:string|null;is_premium:boolean;created_at:string;
 };
-declare global{interface Window{Telegram?:{WebApp?:{initData:string;ready:()=>void;expand:()=>void;}}}}
+declare global{interface Window{Telegram?:{WebApp?:{initData:string;ready:()=>void;expand:()=>void;}};show_12495520?:(options?:{type:"inApp";inAppSettings:{frequency:number;capping:number;interval:number;timeout:number;everyPage:boolean}})=>Promise<unknown>}}
 
 export default function TelegramProfile(){
  const [profile,setProfile]=useState<TelegramProfileData|null>(null);
@@ -32,6 +32,7 @@ export default function TelegramProfile(){
 
  return <>
   <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" onReady={()=>void authenticate()}/>
+  {insideTelegram&&<Script src="//libtl.com/sdk.js" strategy="afterInteractive" data-zone="12495520" data-sdk="show_12495520" onReady={()=>{void window.show_12495520?.({type:"inApp",inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}}).catch(()=>{});}}/>}
   {insideTelegram&&<Link href="/telegram" className="telegram-profile-chip" aria-label="Open your Telegram dashboard">
    {profile?.photo_url?<img src={profile.photo_url} alt="" referrerPolicy="no-referrer"/>:<span className="telegram-profile-avatar">{profile?.first_name?.slice(0,1)||"M"}</span>}
    <span>{profile?profile.first_name+(profile.last_name?" "+profile.last_name:""):message||"Signing in…"}</span>
