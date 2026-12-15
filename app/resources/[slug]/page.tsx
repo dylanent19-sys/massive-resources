@@ -5,6 +5,7 @@ import {ArrowLeft,ArrowUpRight,Layers3,Sparkles} from "lucide-react";
 import {createClient} from "@supabase/supabase-js";
 import ResourceDetailImage from "./ResourceDetailImage";
 import FavoriteButton from "../../../components/FavoriteButton";
+import ResourceUnlock from "../../../components/ResourceUnlock";
 
 export const dynamic="force-dynamic";
 
@@ -167,8 +168,7 @@ export default async function ResourcePage({params}:PageProps){
       <div><span>Listing</span><strong>{r.is_affiliate?"Partner resource":"Curated resource"}</strong></div>
      </div>
     </section>
-    <a className="telegram-button" href={`/go/${r.slug}`} rel={r.is_affiliate?"nofollow sponsored":"nofollow"}>Visit website <ArrowUpRight size={17}/></a>
-    <p className="detail-visit-note">You'll be taken to the resource's website. Some listings may use an affiliate link.</p>
+    {r.requires_unlock===true?<ResourceUnlock resourceId={String(r.id)} visitUrl={`/go/${r.slug}`}/>:<><a className="telegram-button" href={`/go/${r.slug}`} rel={r.is_affiliate?"nofollow sponsored":"nofollow"}>Visit website <ArrowUpRight size={17}/></a><p className="detail-visit-note">You'll be taken to the resource's website. Some listings may use an affiliate link.</p></>}
     <p className="affiliate-disclosure">Some links on MASSIVE RESOURCES are affiliate links. We may earn a commission if you make a purchase through them, at no extra cost to you.</p>
    </article>
    {relatedResources.length>0&&<section className="related-section" aria-labelledby="related-heading">
