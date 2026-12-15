@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
-import {getTelegramSessionId} from "../../../../lib/telegram-session";
-import {getSupabaseAdmin} from "../../../../lib/supabase-admin";
+import {getTelegramSessionId} from "../../../lib/telegram-session";
+import {getSupabaseAdmin} from "../../../lib/supabase-admin";
 
 const siteUrl=process.env.NEXT_PUBLIC_SITE_URL||"https://massive-resources.vercel.app";
 
