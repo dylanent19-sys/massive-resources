@@ -4,6 +4,7 @@ import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {ArrowLeft,ArrowRight,ArrowUpRight,Bookmark,Compass,Layers3,LogIn,Sparkles,Star,UserRound} from "lucide-react";
 import {getSupabase,type Resource} from "../../lib/supabase";
+import RewardCenter from "../../components/RewardCenter";
 
 type TelegramProfileData={
  telegram_id:number;username:string|null;first_name:string;last_name:string|null;
