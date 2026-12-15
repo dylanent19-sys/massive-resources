@@ -5,7 +5,7 @@ import {Gift,Lock,Play,RefreshCw,Unlock} from "lucide-react";
 
 declare global{
  interface Window{
-  show_12495520?:(options:{type:"end";ymid:string;requestVar:string})=>Promise<{reward_event_type?:string}|void>;
+  show_12495520?:(options:{type:"end";ymid:string;requestVar:string})=>Promise<{reward_event_type?:string;event_type?:string}|void>;
  }
 }
 
