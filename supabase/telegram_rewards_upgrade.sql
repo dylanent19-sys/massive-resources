@@ -62,3 +62,14 @@ revoke all on function public.unlock_resource_with_points(bigint,text,integer)
   from public, anon, authenticated;
 grant execute on function public.unlock_resource_with_points(bigint,text,integer)
   to service_role;
+
+
+-- Keep premium destination URLs server-side. Public directory queries receive
+-- only the columns needed to render listings; authenticated admins retain full access.
+revoke select on public.resources from anon, public;
+grant select on public.resources to authenticated, service_role;
+grant select (
+  id, title, slug, description, category, image_url,
+  is_affiliate, is_featured, status, created_at, updated_at,
+  requires_unlock
+) on public.resources to anon;
