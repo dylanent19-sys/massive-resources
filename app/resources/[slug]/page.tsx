@@ -114,8 +114,7 @@ export default async function ResourcePage({params}:PageProps){
   "@type":entityType,
   name:r.title,
   description:r.description||undefined,
-  url:r.official_url,
-  sameAs:r.official_url
+  ...(r.requires_unlock===true?{}:{url:r.official_url,sameAs:r.official_url})
  };
  if(entityType==="SoftwareApplication")mainEntity.applicationCategory=r.category;
  if(entityType==="Service")mainEntity.serviceType=r.category;
