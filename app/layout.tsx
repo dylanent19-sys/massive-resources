@@ -15,9 +15,6 @@ export const metadata:Metadata={
   verification:{
     google:"9K8f7cx9cigoO_hN-XfhYK2_KxNUKUK9y2AXKjIyvP0"
   },
-  other:{
-    monetag:"73bcec7d57d066895c7f0c713faaed08"
-  },
   openGraph:{
     type:"website",
     siteName:"MASSIVE RESOURCES",
