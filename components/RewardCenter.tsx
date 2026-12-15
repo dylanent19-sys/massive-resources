@@ -35,7 +35,8 @@ export default function RewardCenter(){
       if(!start.ok)throw new Error(session.error||"Could not prepare the ad.");
       if(typeof window.show_12495520!=="function")throw new Error("The ad service is still loading. Please try again in a moment.");
       const result=await window.show_12495520({type:"end",ymid:session.ymid,requestVar:session.requestVar});
-      if(result?.reward_event_type==="valued"){
+      const rewardEventType=result&&typeof result==="object"?result.reward_event_type:undefined;
+      if(rewardEventType==="valued"){
         setMessage("Ad completed. Confirming your 10 points…");
         for(let attempt=0;attempt<8;attempt++){
           await new Promise(resolve=>setTimeout(resolve,2000));
