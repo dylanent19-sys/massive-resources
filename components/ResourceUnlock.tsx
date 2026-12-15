@@ -34,7 +34,8 @@ export default function ResourceUnlock({resourceId,visitUrl}:{resourceId:string;
    if(!response.ok)throw new Error(session.error||"Could not prepare the ad.");
    if(typeof window.show_12495520!=="function")throw new Error("The ad service is still loading. Try again shortly.");
    const result=await window.show_12495520({type:"end",ymid:session.ymid,requestVar:session.requestVar});
-   if(result?.reward_event_type!=="valued"){setMessage("No reward was confirmed. You can try again later.");return;}
+   const rewardEventType=result&&typeof result==="object"?result.reward_event_type:undefined;
+   if(rewardEventType!=="valued"){setMessage("No reward was confirmed. You can try again later.");return;}
    setMessage("Ad completed. Confirming access…");
    for(let i=0;i<12;i++){
     await new Promise(resolve=>setTimeout(resolve,2000));
