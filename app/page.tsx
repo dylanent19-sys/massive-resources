@@ -42,7 +42,7 @@ export default function HomePage(){
  {recentlyAdded.length>0&&<details className="section recently-added-section resource-collapsible">
   <summary className="resource-section-summary"><span><span className="section-kicker">FRESH FINDS</span><strong>Recently added</strong><small>The latest resources added to our directory.</small></span><span className="resource-section-toggle">View resources <ArrowRight size={17}/></span></summary>
   <div className="resource-grid recently-added-grid">{recentlyAdded.map(r=><article className="resource-card" key={r.id}>
-   <div className="resource-card-top"><span className="resource-category">{r.category}</span><span className="resource-card-actions"><span className="recently-added-badge">NEW</span><FavoriteButton resourceId={r.id}/></span></div>
+   <div className="resource-card-top"><span className="resource-category">{r.category}</span><span className="resource-card-actions"><span className="recently-added-badge">NEW</span><FavoriteButton resourceId={r.id}/><ResourceLogo resource={r} className="resource-icon"/></span></div>
    <h3>{r.title}</h3><p>{r.description}</p>
    <div className="resource-card-bottom"><span className="resource-label">{r.is_affiliate?"Partner resource":"Useful resource"}</span><Link href={`/resources/${r.slug}`}>More details <ArrowUpRight size={15}/></Link></div>
   </article>)}</div>
@@ -52,7 +52,7 @@ export default function HomePage(){
  {popularResources.length>0&&<details className="section popular-resources-section resource-collapsible">
   <summary className="resource-section-summary"><span><span className="section-kicker">COMMUNITY FAVOURITES</span><strong>Popular resources</strong><small>Resources visitors are exploring most.</small></span><span className="resource-section-toggle">View resources <ArrowRight size={17}/></span></summary>
   <div className="resource-grid popular-resources-grid">{popularResources.map(({resource,totalClicks})=><article className="resource-card" key={resource.id}>
-   <div className="resource-card-top"><span className="resource-category">{resource.category}</span><span className="resource-card-actions"><span className="popular-resource-badge"><Sparkles size={11}/> POPULAR</span><FavoriteButton resourceId={resource.id}/></span></div>
+   <div className="resource-card-top"><span className="resource-category">{resource.category}</span><span className="resource-card-actions"><span className="popular-resource-badge"><Sparkles size={11}/> POPULAR</span><FavoriteButton resourceId={resource.id}/><ResourceLogo resource={resource} className="resource-icon"/></span></div>
    <h3>{resource.title}</h3><p>{resource.description}</p>
    <div className="resource-card-bottom"><span className="resource-label">{totalClicks.toLocaleString()} {totalClicks===1?"visit":"visits"}</span><Link href={`/resources/${resource.slug}`}>More details <ArrowUpRight size={15}/></Link></div>
   </article>)}</div>
@@ -62,7 +62,7 @@ export default function HomePage(){
  {trendingResources.length>0&&<details className="section trending-resources-section resource-collapsible">
   <summary className="resource-section-summary"><span><span className="section-kicker">THE LAST 7 DAYS</span><strong>Trending resources</strong><small>What's getting attention this week.</small></span><span className="resource-section-toggle">View resources <ArrowRight size={17}/></span></summary>
   <div className="resource-grid trending-resources-grid">{trendingResources.map(({resource,totalClicks})=><article className="resource-card" key={resource.id}>
-   <div className="resource-card-top"><span className="resource-category">{resource.category}</span><span className="resource-card-actions"><span className="trending-resource-badge"><Sparkles size={11}/> TRENDING</span><FavoriteButton resourceId={resource.id}/></span></div>
+   <div className="resource-card-top"><span className="resource-category">{resource.category}</span><span className="resource-card-actions"><span className="trending-resource-badge"><Sparkles size={11}/> TRENDING</span><FavoriteButton resourceId={resource.id}/><ResourceLogo resource={resource} className="resource-icon"/></span></div>
    <h3>{resource.title}</h3><p>{resource.description}</p>
    <div className="resource-card-bottom"><span className="resource-label">{totalClicks.toLocaleString()} {totalClicks===1?"visit":"visits"} this week</span><Link href={`/resources/${resource.slug}`}>More details <ArrowUpRight size={15}/></Link></div>
   </article>)}</div>
