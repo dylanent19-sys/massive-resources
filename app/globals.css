@@ -418,3 +418,7 @@ button { cursor: pointer; }
 .online-visitors-number{display:flex;align-items:center;gap:9px;color:#e8f7ff;font-size:30px;font-weight:800;letter-spacing:-.04em}
 .online-visitors-number small{color:#91a8c2;font-size:11px;font-weight:600;letter-spacing:0}
 @media(max-width:600px){.announcement{flex-wrap:wrap}.online-count-badge{margin-left:2px}.online-visitors-panel{align-items:flex-start;flex-direction:column}.online-visitors-number{font-size:26px}}
+
+
+/* Telegram Mini App profile chip */
+.telegram-profile-chip{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;align-items:center;gap:8px;max-width:min(260px,calc(100vw - 24px));padding:6px 11px 6px 6px;color:#eaf5ff;background:rgba(10,20,34,.94);border:1px solid rgba(105,185,255,.28);border-radius:30px;box-shadow:0 8px 25px rgba(0,0,0,.25);backdrop-filter:blur(12px);font-size:11px;font-weight:700}.telegram-profile-chip img,.telegram-profile-avatar{width:27px;height:27px;flex:0 0 27px;border-radius:50%;object-fit:cover}.telegram-profile-avatar{display:grid;place-items:center;color:#dff4ff;background:#1b5482;font-size:12px}.telegram-profile-chip>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.telegram-profile-chip small{padding:3px 6px;color:#a8e5ff;background:rgba(44,146,194,.18);border-radius:12px;font-size:7px;letter-spacing:.08em}
