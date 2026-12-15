@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import Link from "next/link";
 import Script from "next/script";
 
 type TelegramProfileData={
@@ -31,10 +32,10 @@ export default function TelegramProfile(){
 
  return <>
   <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" onReady={()=>void authenticate()}/>
-  {insideTelegram&&<div className="telegram-profile-chip" aria-live="polite">
+  {insideTelegram&&<Link href="/telegram" className="telegram-profile-chip" aria-label="Open your Telegram dashboard">
    {profile?.photo_url?<img src={profile.photo_url} alt="" referrerPolicy="no-referrer"/>:<span className="telegram-profile-avatar">{profile?.first_name?.slice(0,1)||"M"}</span>}
    <span>{profile?profile.first_name+(profile.last_name?" "+profile.last_name:""):message||"Signing in…"}</span>
    {profile?.is_premium&&<small>PREMIUM</small>}
-  </div>}
+  </Link>}
  </>;
 }
