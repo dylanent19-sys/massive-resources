@@ -9,5 +9,5 @@ export type Resource = {
  id:string; title:string; slug:string; description:string; category:string;
  official_url:string; affiliate_url:string|null; image_url:string|null;
  is_affiliate:boolean; is_featured:boolean; status:"draft"|"published"|"archived";
- created_at?:string; updated_at?:string;
+ requires_unlock?:boolean; created_at?:string; updated_at?:string;
 };
