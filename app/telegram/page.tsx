@@ -27,7 +27,7 @@ export default function TelegramDashboardPage(){
    if(!response.ok)throw new Error(result.error||"Could not load your Telegram profile.");
    if(alive)setProfile(result.profile||null);
   }).catch(error=>{if(alive)setProfileError(error instanceof Error?error.message:"Unable to load your profile.");});
-  getSupabase().from("resources").select("*").eq("status","published").order("created_at",{ascending:false}).then(({data,error})=>{
+  getSupabase().from("resources").select("id,title,slug,description,category,image_url,is_affiliate,is_featured,status,created_at,updated_at,requires_unlock").eq("status","published").order("created_at",{ascending:false}).then(({data,error})=>{
    if(!alive)return;
    if(error)console.error("Could not load dashboard resources:",error.message);
    setResources((data||[]) as Resource[]);
