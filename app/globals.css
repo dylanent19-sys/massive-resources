@@ -475,3 +475,17 @@ button { cursor: pointer; }
 .telegram-dashboard-footer{display:flex;justify-content:space-between;gap:12px;width:min(1080px,calc(100% - 36px));margin:42px auto 0;padding-top:18px;color:#71839b;border-top:1px solid var(--line);font-size:9px}
 .telegram-dashboard-footer span{color:#8ba3bd}
 @media(max-width:680px){.telegram-dashboard-hero{padding:25px 20px}.telegram-dashboard-stats{gap:8px}.telegram-dashboard-stats article{grid-template-columns:30px 1fr;column-gap:7px;padding:11px 9px}.telegram-dashboard-stats article>span{width:29px;height:29px}.telegram-dashboard-stats strong{font-size:16px}.telegram-dashboard-stats small{font-size:8px}.telegram-dashboard-shortcuts{grid-template-columns:1fr}.telegram-dashboard-shortcuts>a{padding:14px}.telegram-dashboard-resource-grid{grid-template-columns:1fr}.telegram-dashboard-resource-grid article{min-height:145px}.telegram-dashboard-footer{flex-direction:column}.telegram-dashboard-identity em{font-size:7px}}
+
+
+/* Rewarded ads and points */
+.reward-center{padding-top:28px}
+.reward-center-card{padding:18px;background:linear-gradient(145deg,#10243a,#0b1421);border:1px solid rgba(105,185,255,.22);border-radius:13px}
+.reward-points{display:flex;align-items:center;gap:9px;color:#8fcaff}
+.reward-points strong{font-size:28px;letter-spacing:-.04em;color:#f2f8ff}
+.reward-points span{font-size:11px;color:#91a4ba}
+.reward-center-card>p{margin:8px 0 14px;color:#9eb2c8;font-size:11px;line-height:1.6}
+.reward-watch-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border:0;cursor:pointer}
+.reward-watch-button:disabled{opacity:.65;cursor:wait}
+.reward-message{display:block;margin-top:10px;color:#a9c8e7;font-size:10px;line-height:1.5}
+.reward-spin{animation:reward-spin 1s linear infinite}
+@keyframes reward-spin{to{transform:rotate(360deg)}}
