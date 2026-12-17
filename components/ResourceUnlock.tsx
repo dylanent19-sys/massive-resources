@@ -5,7 +5,7 @@ import {Lock,Play,RefreshCw,Unlock} from "lucide-react";
 
 declare global{
  interface Window{
-  show_12495520?:(options?:{
+  show_12495522?:(options?:{
    ymid?:string;
    requestVar?:string;
    type?:"inApp";
@@ -35,11 +35,11 @@ export default function ResourceUnlock({resourceId,visitUrl}:{resourceId:string;
    const response=await fetch("/api/telegram/rewards/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rewardType:"unlock",resourceId})});
    const session=await response.json();
    if(!response.ok)throw new Error(session.error||"Could not prepare the ad.");
-   if(typeof window.show_12495520!=="function")throw new Error("The ad service is still loading. Try again shortly.");
+   if(typeof window.show_12495522!=="function")throw new Error("The ad service is still loading. Try again shortly.");
    let callbackValued=false;
    let callbackError="";
    try{
-    const result=await window.show_12495520({ymid:session.ymid,requestVar:"premium_resource_unlock"});
+    const result=await window.show_12495522({ymid:session.ymid,requestVar:"premium_resource_unlock"});
     callbackValued=!!(result&&typeof result==="object"&&result.reward_event_type==="valued");
    }catch(error){
     callbackError=error instanceof Error?error.message:"Ad confirmation is taking longer than expected.";
