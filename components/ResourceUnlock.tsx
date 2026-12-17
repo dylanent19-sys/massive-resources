@@ -5,7 +5,12 @@ import {Lock,Play,RefreshCw,Unlock} from "lucide-react";
 
 declare global{
  interface Window{
-  show_12495520?:(options:{ymid:string;requestVar:string})=>Promise<{reward_event_type?:string;event_type?:string;variable2?:string}|void>;
+  show_12495520?:(options?:{
+   ymid?:string;
+   requestVar?:string;
+   type?:"inApp";
+   inAppSettings?:{frequency:number;capping:number;interval:number;timeout:number;everyPage:boolean};
+  })=>Promise<{reward_event_type?:string;event_type?:string;variable2?:string}|void>;
  }
 }
 
@@ -49,7 +54,7 @@ export default function ResourceUnlock({resourceId,visitUrl}:{resourceId:string;
    setMessage(callbackError?"The ad could not be confirmed yet. Please try again shortly.":"Your ad is still being verified. Please refresh this page shortly.");
   }catch(error){setMessage(error instanceof Error?error.message:"Unable to unlock this resource.");}
   finally{setBusy(false)}
- };
+ }
 
  if(unlocked)return <div className="resource-unlock-panel"><p><Unlock size={16}/> You have access to this resource.</p><a className="telegram-button" href={visitUrl} rel="nofollow sponsored">Visit website <Unlock size={16}/></a></div>;
  return <div className="resource-unlock-panel">
