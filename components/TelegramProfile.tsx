@@ -30,9 +30,24 @@ export default function TelegramProfile(){
   }
  };
 
+ const startInAppAds=()=>{
+  const showAd=window.show_12495520;
+  if(typeof showAd!=="function")return;
+  void showAd({
+   type:"inApp",
+   inAppSettings:{
+    frequency:2,
+    capping:0.5,
+    interval:300,
+    timeout:45,
+    everyPage:false
+   }
+  }).catch(error=>console.warn("Monetag in-app ads could not be started:",error));
+ };
+
  return <>
   <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" onReady={()=>void authenticate()}/>
-  {insideTelegram&&<Script src="https://libtl.com/sdk.js" strategy="afterInteractive" data-zone="12495520" data-sdk="show_12495520"/>}
+  {insideTelegram&&<Script src="https://libtl.com/sdk.js" strategy="afterInteractive" data-zone="12495520" data-sdk="show_12495520" onReady={startInAppAds}/>}
   {insideTelegram&&<Link href="/telegram" className="telegram-profile-chip" aria-label="Open your Telegram dashboard">
    {profile?.photo_url?<img src={profile.photo_url} alt="" referrerPolicy="no-referrer"/>:<span className="telegram-profile-avatar">{profile?.first_name?.slice(0,1)||"M"}</span>}
    <span>{profile?profile.first_name+(profile.last_name?" "+profile.last_name:""):message||"Signing in…"}</span>
