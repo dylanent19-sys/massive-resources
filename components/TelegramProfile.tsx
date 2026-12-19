@@ -7,7 +7,17 @@ type TelegramProfileData={
  telegram_id:number;username:string|null;first_name:string;last_name:string|null;
  photo_url:string|null;language_code:string|null;is_premium:boolean;created_at:string;
 };
-declare global{interface Window{Telegram?:{WebApp?:{initData:string;ready:()=>void;expand:()=>void;}};show_12495522?:(options:{type:"inApp";inAppSettings:{frequency:number;capping:number;interval:number;timeout:number;everyPage:boolean}})=>Promise<unknown>;}}
+declare global{
+ interface Window{
+  Telegram?:{WebApp?:{initData:string;ready:()=>void;expand:()=>void;}};
+  show_12495522?:(options?:{
+   ymid?:string;
+   requestVar?:string;
+   type?:"inApp";
+   inAppSettings?:{frequency:number;capping:number;interval:number;timeout:number;everyPage:boolean};
+  })=>Promise<{reward_event_type?:string;event_type?:string;variable2?:string}|void>;
+ }
+}
 
 export default function TelegramProfile(){
  const [profile,setProfile]=useState<TelegramProfileData|null>(null);
