@@ -6,13 +6,16 @@ type Props = {
   src: string;
   fallbackSrc: string;
   alt: string;
+  fallbackText?: string;
 };
 
-export default function ResourceDetailImage({src, fallbackSrc, alt}: Props) {
+export default function ResourceDetailImage({src, fallbackSrc, alt, fallbackText="R"}: Props) {
   const [imageSrc, setImageSrc] = useState(src);
-  const [failed, setFailed] = useState(false);
+  const [showFallback, setShowFallback] = useState(false);
 
-  if (!imageSrc || failed) return null;
+  if (showFallback) {
+    return <div className="detail-image-fallback" role="img" aria-label={alt}>{fallbackText}</div>;
+  }
 
   return (
     <div className="detail-image-wrap">
@@ -24,7 +27,7 @@ export default function ResourceDetailImage({src, fallbackSrc, alt}: Props) {
           if (fallbackSrc && imageSrc !== fallbackSrc) {
             setImageSrc(fallbackSrc);
           } else {
-            setFailed(true);
+            setShowFallback(true);
           }
         }}
       />
