@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useRef,useState} from "react";
 import Link from "next/link";
 import Script from "next/script";
 
@@ -23,15 +23,14 @@ export default function TelegramProfile(){
  const [profile,setProfile]=useState<TelegramProfileData|null>(null);
  const [message,setMessage]=useState("");
  const [insideTelegram,setInsideTelegram]=useState(false);
+ const authStarted=useRef(false);
+ const adsStarted=useRef(false);
 
- const authenticate=async()=>{
-  const webApp=window.Telegram?.WebApp;
-  if(!webApp||!webApp.initData)return;
-  setInsideTelegram(true);
-  webApp.ready();
-  webApp.expand();
+ const authenticate=async(initData:string)=>{
+  if(authStarted.current)return;
+  authStarted.current=true;
   try{
-   const response=await fetch("/api/telegram/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:webApp.initData})});
+   const response=await fetch("/api/telegram/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData})});
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||"Sign-in failed.");
    setProfile(result.profile);
@@ -40,27 +39,53 @@ export default function TelegramProfile(){
   }
  };
 
- const startInAppAds=()=>{
-  const showAd=window.show_12495522;
-  if(typeof showAd!=="function")return;
-  void showAd({
-   type:"inApp",
-   inAppSettings:{
-    frequency:2,
-    capping:0.5,
-    interval:300,
-    timeout:45,
-    everyPage:false
+ const detectTelegram=()=>{
+  let attempts=0;
+  const check=()=>{
+   const webApp=window.Telegram?.WebApp;
+   if(webApp){
+    setInsideTelegram(true);
+    webApp.ready();
+    webApp.expand();
+    if(webApp.initData)void authenticate(webApp.initData);
+    return;
    }
-  }).catch(error=>console.warn("Monetag in-app ads could not be started:",error));
+   if(attempts++<20)window.setTimeout(check,500);
+  };
+  check();
+ };
+
+ const startInAppAds=()=>{
+  if(adsStarted.current)return;
+  adsStarted.current=true;
+  let attempts=0;
+  const start=()=>{
+   const showAd=window.show_12495522;
+   if(typeof showAd!=="function"){
+    if(attempts++<20){window.setTimeout(start,500);return;}
+    console.error("Monetag SDK loaded but show_12495522 was not available.");
+    return;
+   }
+   Promise.resolve(showAd({
+    type:"inApp",
+    inAppSettings:{
+     frequency:2,
+     capping:0.5,
+     interval:300,
+     timeout:45,
+     everyPage:false
+    }
+   })).catch(error=>console.error("Monetag in-app ads could not be started:",error));
+  };
+  start();
  };
 
  return <>
-  <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" onReady={()=>void authenticate()}/>
+  <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" onReady={detectTelegram}/>
   {insideTelegram&&<Script src="https://libtl.com/sdk.js" strategy="afterInteractive" data-zone="12495522" data-sdk="show_12495522" onReady={startInAppAds}/>}
   {insideTelegram&&<Link href="/telegram" className="telegram-profile-chip" aria-label="Open your Telegram dashboard">
    {profile?.photo_url?<img src={profile.photo_url} alt="" referrerPolicy="no-referrer"/>:<span className="telegram-profile-avatar">{profile?.first_name?.slice(0,1)||"M"}</span>}
-   <span>{profile?profile.first_name+(profile.last_name?" "+profile.last_name:""):message||"Signing in…"}</span>
+   <span>{profile?profile.first_name+(profile.last_name?" "+profile.last_name:""):message||"Opening Telegram…"}</span>
    {profile?.is_premium&&<small>PREMIUM</small>}
   </Link>}
  </>;
