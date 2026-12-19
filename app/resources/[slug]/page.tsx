@@ -100,7 +100,8 @@ export default async function ResourcePage({params}:PageProps){
  try{
   fallbackImage=`https://www.google.com/s2/favicons?domain=${new URL(r.official_url).hostname}&sz=256`;
  }catch{}
- const imageSrc=r.image_url||fallbackImage;
+ const imageSrc=r.image_url||`/api/resources/${encodeURIComponent(r.slug)}/logo?provider=duckduckgo`;
+ const detailFallbackImage=`/api/resources/${encodeURIComponent(r.slug)}/logo?provider=google`;
  const pageUrl=`https://massive-resources.vercel.app/resources/${r.slug}`;
  const category=String(r.category||"").toLowerCase();
  const entityType=category==="ai tools"||category==="online tools"||category==="design"||category==="productivity"||category==="download tools"
@@ -152,11 +153,12 @@ export default async function ResourcePage({params}:PageProps){
     <Link href="/">Home</Link><span>/</span><Link href="/#categories">{r.category}</Link><span>/</span><span aria-current="page">{r.title}</span>
    </nav>
    <article className="detail-card">
+    <Link className="detail-back-card" href="/"><ArrowLeft size={17}/> Back to Main Dashboard</Link>
     <div className="detail-eyebrow"><Sparkles size={14}/> RESOURCE SPOTLIGHT</div>
     <div className="detail-category-row"><span className="resource-category">{r.category}</span><FavoriteButton resourceId={r.id}/></div>
     <h1>{r.title}</h1>
     <p className="detail-intro">{r.description||`Explore ${r.title}, listed in the ${r.category} collection at MASSIVE RESOURCES.`}</p>
-    {imageSrc&&<ResourceDetailImage src={imageSrc} fallbackSrc={fallbackImage} alt={`${r.title} logo or preview`}/>}
+    {imageSrc&&<ResourceDetailImage src={imageSrc} fallbackSrc={detailFallbackImage} alt={`${r.title} logo or preview`} fallbackText={r.title.slice(0,1).toUpperCase()}/>}
     <section className="detail-overview" aria-labelledby="overview-heading">
      <h2 id="overview-heading">About {r.title}</h2>
      <p>{r.description||`This resource is included in our ${r.category} directory to help visitors discover useful websites and online services.`}</p>
