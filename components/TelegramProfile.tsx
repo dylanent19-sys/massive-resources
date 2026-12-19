@@ -69,10 +69,10 @@ export default function TelegramProfile(){
    Promise.resolve(showAd({
     type:"inApp",
     inAppSettings:{
-     frequency:2,
+     frequency:3,
      capping:0.5,
-     interval:300,
-     timeout:45,
+     interval:180,
+     timeout:25,
      everyPage:false
     }
    })).catch(error=>console.error("Monetag in-app ads could not be started:",error));
