@@ -13,9 +13,14 @@ export async function GET(_request:NextRequest,{params}:{params:{slug:string}}){
   if(!data?.official_url)return new NextResponse(null,{status:404});
   const target=new URL(data.official_url);
   if(!["https:","http:"].includes(target.protocol)||!target.hostname||target.username||target.password)return new NextResponse(null,{status:404});
-  const favicon=new URL("https://www.google.com/s2/favicons/");
-  favicon.searchParams.set("domain",target.hostname);
-  favicon.searchParams.set("sz","128");
+  const provider=_request.nextUrl.searchParams.get("provider");
+  const favicon=provider==="google"
+    ?new URL("https://www.google.com/s2/favicons/")
+    :new URL(`https://icons.duckduckgo.com/ip3/${target.hostname}.ico`);
+  if(provider==="google"){
+   favicon.searchParams.set("domain",target.hostname);
+   favicon.searchParams.set("sz","128");
+  }
   return NextResponse.redirect(favicon,{status:302,headers:{"Cache-Control":"public, max-age=86400, stale-while-revalidate=604800"}});
  }catch(error){
   console.error("Resource favicon lookup failed:",error);
