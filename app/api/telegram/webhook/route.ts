@@ -39,7 +39,7 @@ export async function POST(request:NextRequest){
     const update=await request.json();
     const message:TelegramMessage=update?.message;
     const chatId=message?.chat?.id;
-    if(!Number.isSafeInteger(chatId)||typeof message?.text!=="string"){
+    if(typeof chatId!=="number"||!Number.isSafeInteger(chatId)||typeof message?.text!=="string"){
       return NextResponse.json({ok:true});
     }
 
