@@ -5,16 +5,17 @@ import {ArrowRight,ArrowUpRight,Bot,BriefcaseBusiness,CheckCircle2,Code2,Compass
 import {getSupabase,type Resource} from "../lib/supabase";
 import FavoriteButton from "../components/FavoriteButton";
 const categories=[{name:"All Resources",icon:Compass},{name:"AI Tools",icon:Bot},{name:"Online Tools",icon:Wrench},{name:"Design",icon:Layers3},{name:"Productivity",icon:CheckCircle2},{name:"Research",icon:FileText},{name:"Digital Opportunities",icon:BriefcaseBusiness},{name:"Proxy & VPN",icon:ShieldCheck},{name:"SMS & Phone Verification",icon:Smartphone},{name:"Web Hosting",icon:Server},{name:"Privacy & Multi-Account",icon:Fingerprint},{name:"Download Tools",icon:Download}];
-const logoFor=(r:Resource)=>`/api/resources/${encodeURIComponent(r.slug)}/logo`;
+const logoFor=(r:Resource,provider:"duckduckgo"|"google"="duckduckgo")=>`/api/resources/${encodeURIComponent(r.slug)}/logo?provider=${provider}`;
 const PAGE_SIZE=12;
 const descriptions=["Discover practical AI assistants and creative tools.","Useful websites that make everyday tasks easier.","Design, edit and create visual content.","Work smarter and keep your projects organised.","Find information, insights and useful discoveries.","Explore platforms and ideas for digital work.","Explore proxy and VPN providers.","Find online SMS and phone verification services.","Discover hosting providers for websites and projects.","Manage browser profiles and multi-account workflows.","Explore download and link-management tools."];
 
 function ResourceLogo({resource,className}:{resource:Resource;className:string}){
- const favicon=logoFor(resource);
+ const favicon=logoFor(resource,"duckduckgo");
+ const googleFavicon=logoFor(resource,"google");
  const [src,setSrc]=useState(resource.image_url||favicon);
  const [showInitial,setShowInitial]=useState(false);
  useEffect(()=>{setSrc(resource.image_url||favicon);setShowInitial(false)},[resource.id,resource.image_url,favicon]);
- const handleError=()=>{if(src!==favicon&&favicon){setSrc(favicon)}else{setShowInitial(true);setSrc("")}};
+ const handleError=()=>{if(src!==favicon&&src!==googleFavicon){setSrc(favicon)}else if(src===favicon){setSrc(googleFavicon)}else{setShowInitial(true);setSrc("")}};
  return <span className={className}>{src&&!showInitial?<img src={src} alt={`${resource.title} logo`} onError={handleError}/>:<span className="logo-fallback">{resource.title.slice(0,1).toUpperCase()}</span>}</span>;
 }
 export default function HomePage(){
