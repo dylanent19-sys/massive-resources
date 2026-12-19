@@ -15,7 +15,7 @@ function ResourceLogo({resource,className}:{resource:Resource;className:string})
  const [src,setSrc]=useState(resource.image_url||favicon);
  const [showInitial,setShowInitial]=useState(false);
  useEffect(()=>{setSrc(resource.image_url||favicon);setShowInitial(false)},[resource.id,resource.image_url,favicon]);
- return <span className={className}>{src&&!showInitial?<img src={src} alt={`${resource.title} logo`} onError={()=>setShowInitial(true)}/>:<span className="logo-fallback">{resource.title.slice(0,1).toUpperCase()}</span>}</span>;
+ return <span className={className}>{src&&!showInitial?<img src={src} alt={`${resource.title} logo`} onError={()=>{if(src!==favicon)setSrc(favicon);else setShowInitial(true)}}/>:<span className="logo-fallback">{resource.title.slice(0,1).toUpperCase()}</span>}</span>;
 }
 export default function HomePage(){
  const [resources,setResources]=useState<Resource[]>([]),[loading,setLoading]=useState(true),[search,setSearch]=useState(""),[active,setActive]=useState("All Resources"),[sortBy,setSortBy]=useState("recommended"),[menu,setMenu]=useState(false),[visibleCount,setVisibleCount]=useState(PAGE_SIZE);
