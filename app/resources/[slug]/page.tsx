@@ -96,12 +96,9 @@ export default async function ResourcePage({params}:PageProps){
   }
  }
 
- let fallbackImage="";
- try{
-  fallbackImage=`https://www.google.com/s2/favicons?domain=${new URL(r.official_url).hostname}&sz=256`;
- }catch{}
- const imageSrc=r.image_url||`/api/resources/${encodeURIComponent(r.slug)}/logo?provider=duckduckgo`;
- const detailFallbackImage=`/api/resources/${encodeURIComponent(r.slug)}/logo?provider=google`;
+ const faviconImage=`/api/resources/${encodeURIComponent(r.slug)}/logo?provider=duckduckgo`;
+ const imageSrc=r.image_url||faviconImage;
+ const detailFallbackImage=faviconImage;
  const pageUrl=`https://massive-resources.vercel.app/resources/${r.slug}`;
  const category=String(r.category||"").toLowerCase();
  const entityType=category==="ai tools"||category==="online tools"||category==="design"||category==="productivity"||category==="download tools"
